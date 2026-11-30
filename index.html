@@ -431,7 +431,7 @@
 
     const GAMES = [
       { id: "slope-ball", title: "Slope Ball", img: "./IMG_5035.png", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to steer" },
-      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the 3D tunnel" },
+      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave through the 3D tunnel" },
       { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click/Tap for instant jump" },
       { id: "subway-sprint", title: "Subway Sprint", img: "./IMG_5043.jpeg", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to switch lanes" },
       { id: "crossy-hop", title: "Crossy Hop", img: "./IMG_5044.webp", cat: "Arcade", feeds: ["new"], controls: "WASD or Arrow Keys to hop across lanes" },
@@ -1254,36 +1254,50 @@
 
         stepSlope();
       } else if (game.id === "tube-rush") {
-        // 3D Octagonal Tunnel Runner with generous openings, extruded wall blocks & energy cores
-        const cx = W / 2;
-        const cy = H / 2 + 8;
-        const nearRx = 290;
-        const nearRy = 195;
-        const farRx = 62;
-        const farRy = 42;
+        // Infinite forward-advancing 3D octagonal tunnel with continuous depth slices, sway & warp streaks
+        const baseCx = W / 2;
+        const baseCy = H / 2 + 6;
+        const nearRx = 390; // Extends beyond canvas edges so rings fly past camera cleanly
+        const nearRy = 265;
+        const farRx = 46;
+        const farRy = 32;
         const facets = 8;
         const ribOffset = Math.PI / facets;
 
         let angle = Math.PI * 0.5;
         let angularVel = 0;
-        let speed = 4.6;
+        let speed = 5.0;
+        let depthSlices = [];
         let obstacles = [];
         let cores = [];
+        let sparks = [];
         let trail = [];
         let frame = 0;
         let dead = false;
+        let flashAlpha = 0;
         let lastSpawnFrame = -999;
+
+        function initSlices() {
+          depthSlices = [];
+          const count = 11;
+          for (let i = 0; i < count; i++) {
+            depthSlices.push({ z: 0.04 + (i / count) * 1.04 });
+          }
+        }
 
         function resetTube() {
           angle = Math.PI * 0.5;
           angularVel = 0;
-          speed = 4.6;
+          speed = 5.0;
           obstacles = [];
           cores = [];
+          sparks = [];
           trail = [];
           frame = 0;
           dead = false;
+          flashAlpha = 0;
           lastSpawnFrame = -999;
+          initSlices();
           localScore = 0;
           reportScore(0);
         }
@@ -1294,40 +1308,24 @@
         window.addEventListener("keydown", onTubeKey);
         extraCleanup = function() { window.removeEventListener("keydown", onTubeKey); };
 
-        function getPolyPoint(depthT, theta) {
-          const p = depthT * depthT;
+        resetTube();
+
+        function projectRing(z, theta, swayX, swayY, roll) {
+          const p = z * z;
           const rx = farRx + (nearRx - farRx) * p;
           const ry = farRy + (nearRy - farRy) * p;
+          const centerX = baseCx + swayX * (1 - p);
+          const centerY = baseCy + swayY * (1 - p);
+          const a = theta + roll;
           return {
-            x: cx + Math.cos(theta) * rx,
-            y: cy + Math.sin(theta) * ry,
+            x: centerX + Math.cos(a) * rx,
+            y: centerY + Math.sin(a) * ry,
             rx: rx,
             ry: ry,
+            cx: centerX,
+            cy: centerY,
             p: p
           };
-        }
-
-        function drawOctagonRing(depthT, strokeColor, lineWidth, fillAlpha) {
-          const p = depthT * depthT;
-          const rx = farRx + (nearRx - farRx) * p;
-          const ry = farRy + (nearRy - farRy) * p;
-
-          ctx.beginPath();
-          for (let i = 0; i <= facets; i++) {
-            const a = ribOffset + (i / facets) * Math.PI * 2;
-            const px = cx + Math.cos(a) * rx;
-            const py = cy + Math.sin(a) * ry;
-            if (i === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
-          if (fillAlpha > 0) {
-            ctx.fillStyle = "rgba(24, 15, 48, " + fillAlpha + ")";
-            ctx.fill();
-          }
-          ctx.strokeStyle = strokeColor;
-          ctx.lineWidth = lineWidth;
-          ctx.stroke();
         }
 
         function normAngleDiff(a, b) {
@@ -1336,144 +1334,231 @@
 
         function stepTube() {
           frame++;
+          const dz = 0.0082 * (speed / 5.0);
 
-          const bgGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, nearRx + 40);
-          bgGrad.addColorStop(0, "#241247");
-          bgGrad.addColorStop(0.55, "#0d081c");
-          bgGrad.addColorStop(1, "#050409");
+          // Camera sway & subtle roll based on player steering
+          const swayX = Math.cos(angle) * -28 + Math.sin(frame * 0.02) * 10;
+          const swayY = Math.sin(angle) * -18 + Math.cos(frame * 0.017) * 8;
+          const roll = -angularVel * 2.4;
+
+          const bgGrad = ctx.createRadialGradient(baseCx + swayX, baseCy + swayY, 10, baseCx, baseCy, nearRx);
+          bgGrad.addColorStop(0, "#2e1065");
+          bgGrad.addColorStop(0.45, "#0f0722");
+          bgGrad.addColorStop(1, "#040308");
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, W, H);
 
-          const ringSteps = 8;
-          const scroll = ((frame * speed * 0.0022) % (1 / ringSteps));
-          for (let r = ringSteps - 1; r >= 0; r--) {
-            const d0 = Math.max(0.02, Math.min(1, (r / ringSteps) + scroll));
-            const d1 = Math.max(0.02, Math.min(1, ((r + 1) / ringSteps) + scroll));
-            const p0 = d0 * d0;
-            const p1 = d1 * d1;
+          // Advance continuous depth slices outward past z = 1.08, then recycle to z = 0.04
+          if (!dead) {
+            for (let s = 0; s < depthSlices.length; s++) {
+              depthSlices[s].z += dz;
+              if (depthSlices[s].z > 1.08) {
+                depthSlices[s].z -= 1.04;
+              }
+            }
+          }
+          const sortedSlices = depthSlices.slice().sort(function(a, b) { return a.z - b.z; });
+
+          // Draw shaded 3D tunnel wall bands between adjacent sorted slices (back to front)
+          for (let s = 0; s < sortedSlices.length - 1; s++) {
+            const z0 = sortedSlices[s].z;
+            const z1 = sortedSlices[s + 1].z;
+            if (z1 - z0 > 0.25) continue; // Skip wrap-around seam
+
+            const p0 = z0 * z0;
+            const p1 = z1 * z1;
             const rx0 = farRx + (nearRx - farRx) * p0;
             const ry0 = farRy + (nearRy - farRy) * p0;
             const rx1 = farRx + (nearRx - farRx) * p1;
             const ry1 = farRy + (nearRy - farRy) * p1;
+            const cx0 = baseCx + swayX * (1 - p0);
+            const cy0 = baseCy + swayY * (1 - p0);
+            const cx1 = baseCx + swayX * (1 - p1);
+            const cy1 = baseCy + swayY * (1 - p1);
 
             for (let f = 0; f < facets; f++) {
-              const a0 = ribOffset + (f / facets) * Math.PI * 2;
-              const a1 = ribOffset + ((f + 1) / facets) * Math.PI * 2;
-              const shade = f % 2 === 0 ? 0.08 + p1 * 0.14 : 0.05 + p1 * 0.1;
+              const a0 = ribOffset + (f / facets) * Math.PI * 2 + roll;
+              const a1 = ribOffset + ((f + 1) / facets) * Math.PI * 2 + roll;
+              const alpha = (f % 2 === 0 ? 0.07 : 0.04) + p1 * 0.16;
 
               ctx.beginPath();
-              ctx.moveTo(cx + Math.cos(a0) * rx0, cy + Math.sin(a0) * ry0);
-              ctx.lineTo(cx + Math.cos(a1) * rx0, cy + Math.sin(a1) * ry0);
-              ctx.lineTo(cx + Math.cos(a1) * rx1, cy + Math.sin(a1) * ry1);
-              ctx.lineTo(cx + Math.cos(a0) * rx1, cy + Math.sin(a0) * ry1);
+              ctx.moveTo(cx0 + Math.cos(a0) * rx0, cy0 + Math.sin(a0) * ry0);
+              ctx.lineTo(cx0 + Math.cos(a1) * rx0, cy0 + Math.sin(a1) * ry0);
+              ctx.lineTo(cx1 + Math.cos(a1) * rx1, cy1 + Math.sin(a1) * ry1);
+              ctx.lineTo(cx1 + Math.cos(a0) * rx1, cy1 + Math.sin(a0) * ry1);
               ctx.closePath();
-              ctx.fillStyle = "rgba(124, 58, 237, " + shade.toFixed(3) + ")";
+              ctx.fillStyle = f % 2 === 0
+                ? "rgba(99, 102, 241, " + alpha.toFixed(3) + ")"
+                : "rgba(168, 85, 247, " + alpha.toFixed(3) + ")";
               ctx.fill();
             }
-          }
 
-          for (let f = 0; f < facets; f++) {
-            const a = ribOffset + (f / facets) * Math.PI * 2;
-            ctx.strokeStyle = f % 2 === 0 ? "rgba(56, 189, 248, 0.24)" : "rgba(168, 85, 247, 0.24)";
-            ctx.lineWidth = 1.5;
+            // Neon ring outline at z1
             ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * farRx, cy + Math.sin(a) * farRy);
-            ctx.lineTo(cx + Math.cos(a) * nearRx, cy + Math.sin(a) * nearRy);
+            for (let f = 0; f <= facets; f++) {
+              const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
+              const px = cx1 + Math.cos(a) * rx1;
+              const py = cy1 + Math.sin(a) * ry1;
+              if (f === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = "rgba(56, 189, 248, " + (0.08 + p1 * 0.32).toFixed(2) + ")";
+            ctx.lineWidth = 1 + p1 * 1.8;
             ctx.stroke();
           }
 
-          for (let r = 0; r < ringSteps; r++) {
-            const d = Math.max(0.03, Math.min(1, (r / ringSteps) + scroll));
-            const p = d * d;
-            drawOctagonRing(d, "rgba(192, 132, 252, " + (0.1 + p * 0.26).toFixed(2) + ")", 1 + p * 1.5, 0);
+          // Longitudinal glowing corner rails from vanish point to screen edges
+          for (let f = 0; f < facets; f++) {
+            const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
+            ctx.strokeStyle = f % 2 === 0 ? "rgba(56, 189, 248, 0.34)" : "rgba(217, 70, 239, 0.28)";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(baseCx + swayX + Math.cos(a) * farRx, baseCy + swayY + Math.sin(a) * farRy);
+            ctx.lineTo(baseCx + Math.cos(a) * nearRx, baseCy + Math.sin(a) * nearRy);
+            ctx.stroke();
           }
 
-          drawOctagonRing(0.08, "#38bdf8", 2, 0.92);
+          // Glowing portal vanish core
+          ctx.save();
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          for (let f = 0; f <= facets; f++) {
+            const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
+            const px = baseCx + swayX + Math.cos(a) * farRx;
+            const py = baseCy + swayY + Math.sin(a) * farRy;
+            if (f === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.fillStyle = "#06040f";
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+
+          // Warp speed streaks flying outward
+          if (!dead && frame % 2 === 0) {
+            sparks.push({ z: 0.08, theta: Math.random() * Math.PI * 2 });
+          }
+          for (let sp = sparks.length - 1; sp >= 0; sp--) {
+            const st = sparks[sp];
+            if (!dead) st.z += dz * 1.45;
+            const pA = projectRing(Math.max(0.05, st.z - 0.08), st.theta, swayX, swayY, roll);
+            const pB = projectRing(st.z, st.theta, swayX, swayY, roll);
+            ctx.strokeStyle = "rgba(186, 230, 253, " + Math.min(0.55, st.z * 0.6).toFixed(2) + ")";
+            ctx.lineWidth = 1 + st.z * 1.5;
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+            if (st.z > 1.1) sparks.splice(sp, 1);
+          }
 
           if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.0125;
-            if (keys["arrowright"] || keys["d"]) angularVel += 0.0125;
+            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.013;
+            if (keys["arrowright"] || keys["d"]) angularVel += 0.013;
             angularVel *= 0.85;
             angle = (angle + angularVel + Math.PI * 2) % (Math.PI * 2);
 
-            speed = Math.min(8.8, speed + 0.0012);
-            if (frame % 10 === 0) addPoints(1);
+            speed = Math.min(9.4, speed + 0.0014);
+            if (frame % 9 === 0) addPoints(1);
 
-            if (frame - lastSpawnFrame >= 52 && frame % Math.max(52, Math.floor(84 - speed * 2.5)) === 0) {
+            if (frame - lastSpawnFrame >= 48 && frame % Math.max(48, Math.floor(80 - speed * 2.4)) === 0) {
               lastSpawnFrame = frame;
               const blockedFacet = Math.floor(Math.random() * facets);
               const blockCenterAngle = ribOffset + ((blockedFacet + 0.5) / facets) * Math.PI * 2;
               obstacles.push({
-                t: 0.06,
+                z: 0.06,
                 centerAngle: blockCenterAngle,
-                spanAngle: (Math.PI * 2 / facets) * 0.86,
+                spanAngle: (Math.PI * 2 / facets) * 0.88,
                 passed: false
               });
             }
 
-            if (frame % 95 === 0) {
+            if (frame % 88 === 0) {
               const cFacet = Math.floor(Math.random() * facets);
               cores.push({
-                t: 0.06,
+                z: 0.06,
                 cAngle: ribOffset + ((cFacet + 0.5) / facets) * Math.PI * 2
               });
             }
           }
 
+          // Collectible glowing energy cores
           for (let c = cores.length - 1; c >= 0; c--) {
             const cr = cores[c];
-            if (!dead) cr.t += 0.0072 * (speed / 4.6);
-            const pt = getPolyPoint(cr.t, cr.cAngle);
-            const rSize = Math.max(4, 11 * pt.p);
+            if (!dead) cr.z += dz;
+            const pt = projectRing(cr.z, cr.cAngle, swayX, swayY, roll);
+            const rSize = Math.max(4, 12 * pt.p);
 
             ctx.save();
             ctx.shadowColor = "#38bdf8";
-            ctx.shadowBlur = 10 * pt.p;
-            ctx.fillStyle = "#38bdf8";
+            ctx.shadowBlur = 14 * pt.p;
+            ctx.fillStyle = "#e0f2fe";
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, rSize, 0, Math.PI * 2);
             ctx.fill();
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2;
+            ctx.stroke();
             ctx.restore();
 
-            if (!dead && cr.t > 0.72 && cr.t < 0.92 && Math.abs(normAngleDiff(angle, cr.cAngle)) < 0.36) {
+            if (!dead && cr.z > 0.68 && cr.z < 0.88 && Math.abs(normAngleDiff(angle, cr.cAngle)) < 0.38) {
               playSfx("score");
               addPoints(10);
               cores.splice(c, 1);
               continue;
             }
-            if (cr.t > 1.08) cores.splice(c, 1);
+            if (cr.z > 1.08) cores.splice(c, 1);
           }
 
+          // 3D extruded barrier blocks sorted back to front
+          obstacles.sort(function(a, b) { return a.z - b.z; });
           for (let i = obstacles.length - 1; i >= 0; i--) {
             const ob = obstacles[i];
-            if (!dead) ob.t += 0.0072 * (speed / 4.6);
-            const tBack = Math.max(0.03, ob.t - 0.055);
-            const tFront = Math.min(1.04, ob.t);
-
-            const pBack = tBack * tBack;
-            const pFront = tFront * tFront;
+            if (!dead) ob.z += dz;
+            const zBack = Math.max(0.04, ob.z - 0.065);
+            const zFront = Math.min(1.06, ob.z);
 
             const aStart = ob.centerAngle - ob.spanAngle / 2;
             const aEnd = ob.centerAngle + ob.spanAngle / 2;
 
-            const extrude = 0.86;
-            const b0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pBack) };
-            const b1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pBack) };
-            const f0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pFront) };
-            const f1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pFront) };
+            const b0 = projectRing(zBack, aStart, swayX, swayY, roll);
+            const b1 = projectRing(zBack, aEnd, swayX, swayY, roll);
+            const f0 = projectRing(zFront, aStart, swayX, swayY, roll);
+            const f1 = projectRing(zFront, aEnd, swayX, swayY, roll);
 
-            const f0In = { x: cx + (f0.x - cx) * extrude, y: cy + (f0.y - cy) * extrude };
-            const f1In = { x: cx + (f1.x - cx) * extrude, y: cy + (f1.y - cy) * extrude };
+            const extrude = 0.83;
+            const f0In = { x: f0.cx + (f0.x - f0.cx) * extrude, y: f0.cy + (f0.y - f0.cy) * extrude };
+            const f1In = { x: f1.cx + (f1.x - f1.cx) * extrude, y: f1.cy + (f1.y - f1.cy) * extrude };
+            const b0In = { x: b0.cx + (b0.x - b0.cx) * extrude, y: b0.cy + (b0.y - b0.cy) * extrude };
+            const b1In = { x: b1.cx + (b1.x - b1.cx) * extrude, y: b1.cy + (b1.y - b1.cy) * extrude };
 
+            // Top inner ramp face
             ctx.beginPath();
-            ctx.moveTo(b0.x, b0.y);
-            ctx.lineTo(b1.x, b1.y);
-            ctx.lineTo(f1.x, f1.y);
-            ctx.lineTo(f0.x, f0.y);
+            ctx.moveTo(b0In.x, b0In.y);
+            ctx.lineTo(b1In.x, b1In.y);
+            ctx.lineTo(f1In.x, f1In.y);
+            ctx.lineTo(f0In.x, f0In.y);
             ctx.closePath();
-            ctx.fillStyle = "#be123c";
+            ctx.fillStyle = "#e11d48";
             ctx.fill();
 
+            // Side bevel face
+            ctx.beginPath();
+            ctx.moveTo(b1.x, b1.y);
+            ctx.lineTo(f1.x, f1.y);
+            ctx.lineTo(f1In.x, f1In.y);
+            ctx.lineTo(b1In.x, b1In.y);
+            ctx.closePath();
+            ctx.fillStyle = "#9f1239";
+            ctx.fill();
+
+            // Front glowing neon face
+            ctx.save();
+            ctx.shadowColor = "#fb7185";
+            ctx.shadowBlur = 12 * f0.p;
             ctx.beginPath();
             ctx.moveTo(f0.x, f0.y);
             ctx.lineTo(f1.x, f1.y);
@@ -1482,29 +1567,32 @@
             ctx.closePath();
             ctx.fillStyle = "#fb7185";
             ctx.fill();
-            ctx.strokeStyle = "rgba(255,255,255,0.28)";
-            ctx.lineWidth = 1;
+            ctx.strokeStyle = "#ffe4e6";
+            ctx.lineWidth = 1.2;
             ctx.stroke();
+            ctx.restore();
 
-            if (!dead && ob.t > 0.77 && ob.t < 0.87) {
+            if (!dead && ob.z > 0.74 && ob.z < 0.83) {
               if (Math.abs(normAngleDiff(angle, ob.centerAngle)) < ob.spanAngle * 0.39) {
                 dead = true;
+                flashAlpha = 0.45;
                 playSfx("hit");
               }
             }
 
-            if (!ob.passed && ob.t >= 0.87) {
+            if (!ob.passed && ob.z >= 0.83) {
               ob.passed = true;
               addPoints(4);
             }
-            if (ob.t > 1.08) obstacles.splice(i, 1);
+            if (ob.z > 1.08) obstacles.splice(i, 1);
           }
 
-          const playerPt = getPolyPoint(0.82, angle);
+          // Runner craft at z = 0.78
+          const playerPt = projectRing(0.78, angle, swayX, swayY, roll);
           const shipR = 15;
 
           if (!dead && frame % 2 === 0) {
-            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.72, alpha: 0.38 });
+            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.78, alpha: 0.42 });
           }
           for (let tr = trail.length - 1; tr >= 0; tr--) {
             const pt = trail[tr];
@@ -1522,7 +1610,7 @@
 
           ctx.save();
           ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 16;
+          ctx.shadowBlur = 18;
           const orbGrad = ctx.createRadialGradient(
             playerPt.x - shipR * 0.35,
             playerPt.y - shipR * 0.35,
@@ -1531,14 +1619,20 @@
             playerPt.y,
             shipR
           );
-          orbGrad.addColorStop(0, "#e0f2fe");
-          orbGrad.addColorStop(0.5, "#38bdf8");
-          orbGrad.addColorStop(1, "#0369a1");
+          orbGrad.addColorStop(0, "#ffffff");
+          orbGrad.addColorStop(0.45, "#38bdf8");
+          orbGrad.addColorStop(1, "#0284c7");
           ctx.fillStyle = orbGrad;
           ctx.beginPath();
           ctx.arc(playerPt.x, playerPt.y, shipR, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
+
+          if (flashAlpha > 0) {
+            ctx.fillStyle = "rgba(251, 113, 133, " + flashAlpha.toFixed(2) + ")";
+            ctx.fillRect(0, 0, W, H);
+            flashAlpha = Math.max(0, flashAlpha - 0.03);
+          }
 
           if (dead) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
@@ -1575,7 +1669,6 @@
         let nextSpawnX = W + 80;
         let patternIndex = 0;
 
-        // Structured 3D level patterns: [dx, kind, w, h, hasOrbAbove]
         const PATTERNS = [
           [[0, "spike", 30, 32, true]],
           [[0, "block", 42, 38, true]],
@@ -1609,7 +1702,6 @@
             }
             maxRight = Math.max(maxRight, ox + item[2]);
           }
-          // Fair landing & rhythm gap based on speed
           nextSpawnX = maxRight + Math.max(210, Math.floor(speed * 29));
         }
 
@@ -1618,11 +1710,11 @@
             resetDash();
             return;
           }
-          jumpBuffer = 6; // 6-frame input buffer for instant response even right before touching ground
+          jumpBuffer = 6;
         }
 
         function executeJumpNow() {
-          vy = -14.2; // Faster initial pop
+          vy = -14.2;
           jumping = true;
           jumpBuffer = 0;
           playSfx("blip");
@@ -1648,7 +1740,7 @@
         }
 
         const onDashKeyDown = function(e) {
-          if (e.repeat) return; // Ignore OS key-repeat lag
+          if (e.repeat) return;
           const k = e.key.toLowerCase();
           if (k === " " || k === "w" || k === "arrowup") {
             triggerJump();
@@ -1780,7 +1872,6 @@
           if (!dead) {
             if (jumpBuffer > 0) jumpBuffer--;
 
-            // Snappy gravity (0.85) so jump arcs stay tight and responsive
             vy += 0.85;
             py += vy;
 
@@ -1828,7 +1919,6 @@
             if (orb.x < -40) orbs.splice(o, 1);
           }
 
-          // Forgiving hitboxes: shrink hazard collision bounds inward slightly so grazing edges feels fair
           const pLeft = px + 8;
           const pRight = px + cubeSize - 8;
           const pTop = py + 8;
