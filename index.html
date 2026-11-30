@@ -923,11 +923,13 @@
 
       if (game.id === "slope-ball") {
         let ballX = W / 2;
-        const ballY = H - 82;
+        const ballY = H - 86;
         let vx = 0;
-        let speed = 6.2;
+        let speed = 6.4;
         let blocks = [];
         let ramps = [];
+        let trail = [];
+        let spinAngle = 0;
         let frame = 0;
         let dead = false;
         let airZ = 0;
@@ -936,9 +938,11 @@
         function resetSlope() {
           ballX = W / 2;
           vx = 0;
-          speed = 6.2;
+          speed = 6.4;
           blocks = [];
           ramps = [];
+          trail = [];
+          spinAngle = 0;
           frame = 0;
           dead = false;
           airZ = 0;
@@ -953,16 +957,92 @@
         window.addEventListener("keydown", onSlopeKey);
         extraCleanup = function() { window.removeEventListener("keydown", onSlopeKey); };
 
+        function draw3DBox(cx, y, w, h, depthY, topColor, frontColor, sideColor) {
+          const left = cx - w / 2;
+          const right = cx + w / 2;
+          const topY = y - h - depthY;
+
+          // Front face
+          ctx.fillStyle = frontColor;
+          ctx.fillRect(left, y - h, w, h);
+
+          // Top face (angled 3D cap)
+          ctx.fillStyle = topColor;
+          ctx.beginPath();
+          ctx.moveTo(left, y - h);
+          ctx.lineTo(left + w * 0.08, topY);
+          ctx.lineTo(right - w * 0.08, topY);
+          ctx.lineTo(right, y - h);
+          ctx.closePath();
+          ctx.fill();
+
+          // Side highlight/shade
+          ctx.fillStyle = sideColor;
+          ctx.beginPath();
+          ctx.moveTo(right, y - h);
+          ctx.lineTo(right - w * 0.08, topY);
+          ctx.lineTo(right - w * 0.08, topY + h);
+          ctx.lineTo(right, y);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.16)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(left, y - h, w, h);
+        }
+
         function stepSlope() {
           frame++;
-          ctx.fillStyle = "#090d14";
+
+          // Sky & 3D horizon backdrop
+          const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+          skyGrad.addColorStop(0, "#05070c");
+          skyGrad.addColorStop(0.24, "#0d1624");
+          skyGrad.addColorStop(1, "#07090e");
+          ctx.fillStyle = skyGrad;
           ctx.fillRect(0, 0, W, H);
 
-          const topHalfW = 95;
-          const botHalfW = 285;
-          const horizonY = 70;
+          // Subtle neon grid lines in background
+          ctx.strokeStyle = "rgba(34, 197, 94, 0.08)";
+          ctx.lineWidth = 1;
+          for (let gx = 40; gx < W; gx += 60) {
+            ctx.beginPath();
+            ctx.moveTo(gx, 0);
+            ctx.lineTo(gx, 95);
+            ctx.stroke();
+          }
 
-          ctx.fillStyle = "#131b26";
+          const topHalfW = 88;
+          const botHalfW = 295;
+          const horizonY = 76;
+          const wallHeightTop = 18;
+          const wallHeightBot = 46;
+
+          // Left & Right 3D outer side walls
+          ctx.fillStyle = "#0b3b22";
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - topHalfW - 14, horizonY - wallHeightTop);
+          ctx.lineTo(W / 2 - topHalfW, horizonY);
+          ctx.lineTo(W / 2 - botHalfW, H);
+          ctx.lineTo(W / 2 - botHalfW - 32, H - wallHeightBot);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#082918";
+          ctx.beginPath();
+          ctx.moveTo(W / 2 + topHalfW + 14, horizonY - wallHeightTop);
+          ctx.lineTo(W / 2 + topHalfW, horizonY);
+          ctx.lineTo(W / 2 + botHalfW, H);
+          ctx.lineTo(W / 2 + botHalfW + 32, H - wallHeightBot);
+          ctx.closePath();
+          ctx.fill();
+
+          // Track surface with depth gradient
+          const trackGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+          trackGrad.addColorStop(0, "#0c131d");
+          trackGrad.addColorStop(0.55, "#142030");
+          trackGrad.addColorStop(1, "#1b2b40");
+          ctx.fillStyle = trackGrad;
           ctx.beginPath();
           ctx.moveTo(W / 2 - topHalfW, horizonY);
           ctx.lineTo(W / 2 + topHalfW, horizonY);
@@ -971,41 +1051,50 @@
           ctx.closePath();
           ctx.fill();
 
-          ctx.strokeStyle = "#22c55e";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(W / 2 - topHalfW, horizonY);
-          ctx.lineTo(W / 2 - botHalfW, H);
-          ctx.moveTo(W / 2 + topHalfW, horizonY);
-          ctx.lineTo(W / 2 + botHalfW, H);
-          ctx.stroke();
-
-          const laneOffsets = [-0.5, 0, 0.5];
-          const scrollT = ((frame * speed * 0.0035) % 0.25);
-          ctx.strokeStyle = "rgba(74, 222, 128, 0.22)";
-          ctx.lineWidth = 2;
+          // Perspective cross-strips & lane dividers
+          const scrollT = ((frame * speed * 0.0038) % 0.25);
           for (let i = 0; i < 5; i++) {
             const t = Math.min(1, i * 0.25 + scrollT);
-            const y = horizonY + (H - horizonY) * (t * t);
-            const halfW = topHalfW + (botHalfW - topHalfW) * (t * t);
+            const p = t * t;
+            const y = horizonY + (H - horizonY) * p;
+            const halfW = topHalfW + (botHalfW - topHalfW) * p;
+            ctx.strokeStyle = "rgba(56, 189, 248, " + (0.08 + p * 0.22) + ")";
+            ctx.lineWidth = 1 + p * 1.5;
             ctx.beginPath();
             ctx.moveTo(W / 2 - halfW, y);
             ctx.lineTo(W / 2 + halfW, y);
             ctx.stroke();
           }
-          laneOffsets.forEach(function(offset) {
+
+          [-0.5, 0, 0.5].forEach(function(offset) {
             ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+            ctx.lineWidth = 1.5;
             ctx.beginPath();
             ctx.moveTo(W / 2 + topHalfW * offset, horizonY);
             ctx.lineTo(W / 2 + botHalfW * offset, H);
             ctx.stroke();
           });
 
+          // Glowing neon edge rails
+          ctx.save();
+          ctx.shadowColor = "#22c55e";
+          ctx.shadowBlur = 12;
+          ctx.strokeStyle = "#4ade80";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - topHalfW, horizonY);
+          ctx.lineTo(W / 2 - botHalfW, H);
+          ctx.moveTo(W / 2 + topHalfW, horizonY);
+          ctx.lineTo(W / 2 + botHalfW, H);
+          ctx.stroke();
+          ctx.restore();
+
           if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) vx -= 1.05;
-            if (keys["arrowright"] || keys["d"]) vx += 1.05;
+            if (keys["arrowleft"] || keys["a"]) vx -= 1.1;
+            if (keys["arrowright"] || keys["d"]) vx += 1.1;
             vx *= 0.85;
             ballX += vx;
+            spinAngle += (vx * 0.08) + (speed * 0.04);
 
             if (airZ > 0 || vz > 0) {
               airZ += vz;
@@ -1016,42 +1105,41 @@
               }
             }
 
-            const maxOffset = botHalfW - 18;
+            const maxOffset = botHalfW - 20;
             if (Math.abs(ballX - W / 2) > maxOffset) {
               dead = true;
               playSfx("hit");
             }
 
-            speed = Math.min(12.5, speed + 0.0022);
+            speed = Math.min(12.8, speed + 0.0022);
             if (frame % 8 === 0) addPoints(1);
 
             if (frame % Math.max(24, Math.floor(48 - speed * 1.6)) === 0) {
               const lane = Math.floor(Math.random() * 3) - 1;
               blocks.push({ t: 0, lane: lane, passed: false });
             }
-            if (frame % 110 === 0) {
+            if (frame % 105 === 0) {
               const rLane = Math.floor(Math.random() * 3) - 1;
               ramps.push({ t: 0, lane: rLane });
             }
           }
 
+          // Boost ramps
           for (let r = ramps.length - 1; r >= 0; r--) {
             const rp = ramps[r];
-            if (!dead) rp.t += 0.012 * (speed / 6.2);
+            if (!dead) rp.t += 0.0125 * (speed / 6.4);
             const p = rp.t * rp.t;
             const y = horizonY + (H - horizonY) * p;
             const halfW = topHalfW + (botHalfW - topHalfW) * p;
-            const rw = halfW * 0.42;
-            const rh = Math.max(8, 22 * p);
-            const rx = W / 2 + rp.lane * (halfW * 0.52) - rw / 2;
+            const rw = halfW * 0.44;
+            const rh = Math.max(6, 12 * p);
+            const rxCenter = W / 2 + rp.lane * (halfW * 0.54);
 
-            ctx.fillStyle = "#38bdf8";
-            ctx.fillRect(rx, y - rh / 2, rw, rh);
+            draw3DBox(rxCenter, y, rw, rh, 6 * p, "#7dd3fc", "#0284c7", "#0369a1");
 
             if (!dead && rp.t > 0.78 && rp.t < 0.96 && airZ <= 2) {
-              const centerX = rx + rw / 2;
-              if (Math.abs(ballX - centerX) < rw * 0.65 + 14) {
-                vz = 10.5;
+              if (Math.abs(ballX - rxCenter) < rw * 0.65 + 14) {
+                vz = 10.8;
                 airZ = 1;
                 playSfx("score");
                 addPoints(10);
@@ -1062,21 +1150,20 @@
             if (rp.t > 1.15) ramps.splice(r, 1);
           }
 
+          // 3D obstacles
           for (let b = blocks.length - 1; b >= 0; b--) {
             const blk = blocks[b];
-            if (!dead) blk.t += 0.012 * (speed / 6.2);
+            if (!dead) blk.t += 0.0125 * (speed / 6.4);
             const p = blk.t * blk.t;
             const y = horizonY + (H - horizonY) * p;
             const halfW = topHalfW + (botHalfW - topHalfW) * p;
-            const bw = halfW * 0.44;
-            const bh = Math.max(10, 28 * p);
-            const bx = W / 2 + blk.lane * (halfW * 0.52) - bw / 2;
+            const bw = halfW * 0.45;
+            const bh = Math.max(8, 24 * p);
+            const bxCenter = W / 2 + blk.lane * (halfW * 0.54);
 
-            ctx.fillStyle = "#ef4444";
-            ctx.fillRect(bx, y - bh, bw, bh);
+            draw3DBox(bxCenter, y, bw, bh, 10 * p, "#fca5a5", "#dc2626", "#991b1b");
 
             if (!dead && blk.t > 0.78 && blk.t < 0.95 && airZ < 16) {
-              const bxCenter = bx + bw / 2;
               if (Math.abs(ballX - bxCenter) < bw * 0.55 + 12) {
                 dead = true;
                 playSfx("hit");
@@ -1089,16 +1176,64 @@
             if (blk.t > 1.15) blocks.splice(b, 1);
           }
 
-          const radius = 16 + airZ * 0.25;
-          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          // Motion trail
+          const drawY = ballY - airZ;
+          const radius = 17 + airZ * 0.25;
+          if (!dead && frame % 2 === 0) {
+            trail.push({ x: ballX, y: drawY, r: radius * 0.75, alpha: 0.35 });
+          }
+          for (let tr = trail.length - 1; tr >= 0; tr--) {
+            const pt = trail[tr];
+            pt.y += speed * 0.45;
+            pt.r *= 0.92;
+            pt.alpha *= 0.85;
+            if (pt.alpha < 0.03 || pt.r < 2) {
+              trail.splice(tr, 1);
+              continue;
+            }
+            ctx.fillStyle = "rgba(74, 222, 128, " + pt.alpha.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Ground shadow
+          ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
           ctx.beginPath();
-          ctx.ellipse(ballX, ballY + 4, radius * 0.95, radius * 0.45, 0, 0, Math.PI * 2);
+          ctx.ellipse(ballX, ballY + 8, radius * 1.05, radius * 0.42, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = "#4ade80";
+          // Shaded 3D sphere
+          ctx.save();
+          ctx.shadowColor = "#22c55e";
+          ctx.shadowBlur = 14;
+          const ballGrad = ctx.createRadialGradient(
+            ballX - radius * 0.35,
+            drawY - radius * 0.35,
+            radius * 0.12,
+            ballX,
+            drawY,
+            radius
+          );
+          ballGrad.addColorStop(0, "#bbf7d0");
+          ballGrad.addColorStop(0.45, "#22c55e");
+          ballGrad.addColorStop(1, "#14532d");
+          ctx.fillStyle = ballGrad;
           ctx.beginPath();
-          ctx.arc(ballX, ballY - airZ, radius, 0, Math.PI * 2);
+          ctx.arc(ballX, drawY, radius, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
+
+          // Subtle rolling band
+          ctx.save();
+          ctx.translate(ballX, drawY);
+          ctx.rotate(spinAngle);
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.65, -0.5, 0.8);
+          ctx.stroke();
+          ctx.restore();
 
           if (dead) {
             ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
