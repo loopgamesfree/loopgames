@@ -431,7 +431,7 @@
 
     const GAMES = [
       { id: "slope-ball", title: "Slope Ball", img: "./IMG_5035.png", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to steer" },
-      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave" },
+      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the tunnel" },
       { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click to jump" },
       { id: "subway-sprint", title: "Subway Sprint", img: "./IMG_5043.jpeg", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to switch lanes" },
       { id: "crossy-hop", title: "Crossy Hop", img: "./IMG_5044.webp", cat: "Arcade", feeds: ["new"], controls: "WASD or Arrow Keys to hop across lanes" },
@@ -1103,7 +1103,6 @@
               }
             }
 
-            // Track half-width right at the ball's screen Y
             const ballRatio = Math.max(0, Math.min(1, (ballY - horizonY) / (H - horizonY)));
             const trackHalfAtBall = topHalfW + (botHalfW - topHalfW) * ballRatio;
             if (Math.abs(ballX - W / 2) > trackHalfAtBall - radius * 0.65) {
@@ -1128,7 +1127,6 @@
             }
           }
 
-          // Boost ramps with exact screen-space overlap
           for (let r = ramps.length - 1; r >= 0; r--) {
             const rp = ramps[r];
             if (!dead) rp.t += 0.0115 * (speed / 6.2);
@@ -1154,7 +1152,6 @@
             if (rp.t > 1.18) ramps.splice(r, 1);
           }
 
-          // 3D obstacles with exact screen-space box collision
           for (let b = blocks.length - 1; b >= 0; b--) {
             const blk = blocks[b];
             if (!dead) blk.t += 0.0115 * (speed / 6.2);
@@ -1257,7 +1254,195 @@
 
         stepSlope();
       } else if (game.id === "tube-rush") {
-        runLaneDodger({ bg: "#141024", track: "#382866", player: "#38bdf8", hazard: "#f43f5e", baseSpeed: 6.4 });
+        // Angle around the cylinder where 0 = top, PI/2 = right, PI = bottom, 3PI/2 = left
+        let angle = Math.PI;
+        let angularVel = 0;
+        let speed = 6.5;
+        let rings = [];
+        let gems = [];
+        let frame = 0;
+        let dead = false;
+        let lastRingFrame = -999;
+
+        const cx = W / 2;
+        const cy = H / 2 + 12;
+        const minR = 24;
+        const maxR = 215;
+
+        function resetTube() {
+          angle = Math.PI;
+          angularVel = 0;
+          speed = 6.5;
+          rings = [];
+          gems = [];
+          frame = 0;
+          dead = false;
+          lastRingFrame = -999;
+          localScore = 0;
+          reportScore(0);
+        }
+
+        const onTubeKey = function(e) {
+          if (e.key.toLowerCase() === "r") resetTube();
+        };
+        window.addEventListener("keydown", onTubeKey);
+        extraCleanup = function() { window.removeEventListener("keydown", onTubeKey); };
+
+        function normDiff(a, b) {
+          let d = ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+          return d;
+        }
+
+        function stepTube() {
+          frame++;
+          ctx.fillStyle = "#080612";
+          ctx.fillRect(0, 0, W, H);
+
+          // Radial tunnel glow
+          const bgGrad = ctx.createRadialGradient(cx, cy, minR * 0.4, cx, cy, maxR + 30);
+          bgGrad.addColorStop(0, "#1d1138");
+          bgGrad.addColorStop(0.65, "#0e0a1d");
+          bgGrad.addColorStop(1, "#05040a");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          if (!dead) {
+            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.011;
+            if (keys["arrowright"] || keys["d"]) angularVel += 0.011;
+            angularVel *= 0.84;
+            angle = (angle + angularVel + Math.PI * 2) % (Math.PI * 2);
+
+            speed = Math.min(12.5, speed + 0.0022);
+            if (frame % 8 === 0) addPoints(1);
+
+            if (frame - lastRingFrame >= 24 && frame % Math.max(24, Math.floor(46 - speed * 1.4)) === 0) {
+              lastRingFrame = frame;
+              // Gap arc where player can pass safely; rest of ring is a hazard wall
+              const gapCenter = Math.random() * Math.PI * 2;
+              const gapSpan = 1.05;
+              rings.push({ t: 0.04, gapCenter: gapCenter, gapSpan: gapSpan, passed: false });
+            }
+            if (frame % 70 === 0) {
+              gems.push({ t: 0.04, gAngle: Math.random() * Math.PI * 2 });
+            }
+          }
+
+          // Draw perspective tunnel rings + hazard segments
+          const numDepthRings = 7;
+          const scrollOffset = ((frame * speed * 0.004) % (1 / numDepthRings));
+          for (let i = 0; i < numDepthRings; i++) {
+            const frac = Math.min(1, (i / numDepthRings) + scrollOffset);
+            const p = frac * frac;
+            const r = minR + (maxR - minR) * p;
+            ctx.strokeStyle = "rgba(139, 92, 246, " + (0.12 + p * 0.25) + ")";
+            ctx.lineWidth = 1 + p * 1.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // Spokes radiating from center
+          for (let s = 0; s < 8; s++) {
+            const sa = (s / 8) * Math.PI * 2;
+            ctx.strokeStyle = "rgba(56, 189, 248, 0.1)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(sa) * minR, cy + Math.sin(sa) * minR);
+            ctx.lineTo(cx + Math.cos(sa) * maxR, cy + Math.sin(sa) * maxR);
+            ctx.stroke();
+          }
+
+          // Collectible cyan gems
+          for (let g = gems.length - 1; g >= 0; g--) {
+            const gm = gems[g];
+            if (!dead) gm.t += 0.013 * (speed / 6.5);
+            const p = gm.t * gm.t;
+            const gr = minR + (maxR - minR) * p;
+            const gx = cx + Math.cos(gm.gAngle) * gr;
+            const gy = cy + Math.sin(gm.gAngle) * gr;
+            const gSize = Math.max(3, 9 * p);
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(gx, gy, gSize, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (!dead && gm.t > 0.72 && gm.t < 0.94 && Math.abs(normDiff(angle, gm.gAngle)) < 0.25) {
+              playSfx("score");
+              addPoints(10);
+              gems.splice(g, 1);
+              continue;
+            }
+            if (gm.t > 1.08) gems.splice(g, 1);
+          }
+
+          // Approaching obstacle arcs
+          for (let i = rings.length - 1; i >= 0; i--) {
+            const rg = rings[i];
+            if (!dead) rg.t += 0.013 * (speed / 6.5);
+            const p = rg.t * rg.t;
+            const r = minR + (maxR - minR) * p;
+            const arcThickness = Math.max(4, 18 * p);
+
+            const hazardStart = rg.gapCenter + rg.gapSpan / 2;
+            const hazardEnd = rg.gapCenter + Math.PI * 2 - rg.gapSpan / 2;
+
+            ctx.save();
+            ctx.shadowColor = "#f43f5e";
+            ctx.shadowBlur = 10 * p;
+            ctx.strokeStyle = "#fb7185";
+            ctx.lineWidth = arcThickness;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, hazardStart, hazardEnd);
+            ctx.stroke();
+            ctx.restore();
+
+            // Check collision near the front rim where player orbits
+            if (!dead && rg.t > 0.76 && rg.t < 0.92) {
+              const diffFromGap = Math.abs(normDiff(angle, rg.gapCenter));
+              if (diffFromGap > rg.gapSpan * 0.44) {
+                dead = true;
+                playSfx("hit");
+              }
+            }
+
+            if (!rg.passed && rg.t >= 0.92) {
+              rg.passed = true;
+              addPoints(4);
+            }
+            if (rg.t > 1.08) rings.splice(i, 1);
+          }
+
+          // Player runner orbiting inside the tunnel
+          const playerR = minR + (maxR - minR) * 0.72;
+          const px = cx + Math.cos(angle) * playerR;
+          const py = cy + Math.sin(angle) * playerR;
+
+          ctx.save();
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 14;
+          ctx.fillStyle = "#7dd3fc";
+          ctx.beginPath();
+          ctx.arc(px, py, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (dead) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.74)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("SHATTERED IN TUNNEL", W / 2, H / 2 - 10);
+            ctx.font = "15px sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText("Press R or Click Restart to rush again", W / 2, H / 2 + 24);
+          }
+
+          gameLoopId = requestAnimationFrame(stepTube);
+        }
+
+        stepTube();
       } else if (game.id === "subway-sprint") {
         runLaneDodger({ bg: "#141820", track: "#334155", player: "#ff6a1a", hazard: "#eab308", baseSpeed: 6.0 });
       } else if (game.id === "geo-dash" || game.id === "flappy-wing" || game.id === "color-switcher" || game.id === "devil-level" || game.id === "doodle-bounce" || game.id === "dino-run-3d") {
