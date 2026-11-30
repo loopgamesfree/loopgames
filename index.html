@@ -432,7 +432,7 @@
     const GAMES = [
       { id: "slope-ball", title: "Slope Ball", img: "./IMG_5035.png", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to steer" },
       { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the 3D tunnel" },
-      { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click to jump" },
+      { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click to jump over spikes & blocks" },
       { id: "subway-sprint", title: "Subway Sprint", img: "./IMG_5043.jpeg", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to switch lanes" },
       { id: "crossy-hop", title: "Crossy Hop", img: "./IMG_5044.webp", cat: "Arcade", feeds: ["new"], controls: "WASD or Arrow Keys to hop across lanes" },
       { id: "flappy-wing", title: "Flappy Wing", img: "./IMG_5045.jpeg", cat: "Arcade", feeds: ["best"], controls: "Space, W, Up Arrow, or Click to flap" },
@@ -1254,7 +1254,6 @@
 
         stepSlope();
       } else if (game.id === "tube-rush") {
-        // 3D Octagonal Tunnel Runner with generous openings & extruded wall blocks
         const cx = W / 2;
         const cy = H / 2 + 8;
         const nearRx = 290;
@@ -1263,7 +1262,7 @@
         const farRy = 42;
         const facets = 8;
 
-        let angle = Math.PI * 0.5; // Bottom of the tunnel
+        let angle = Math.PI * 0.5;
         let angularVel = 0;
         let speed = 4.6;
         let obstacles = [];
@@ -1344,7 +1343,6 @@
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, W, H);
 
-          // Draw 3D tunnel wall panels from back to front
           const ringSteps = 8;
           const scroll = ((frame * speed * 0.0022) % (1 / ringSteps));
           for (let r = ringSteps - 1; r >= 0; r--) {
@@ -1374,7 +1372,6 @@
             }
           }
 
-          // Longitudinal neon ribs along tunnel corners
           const ribOffset = Math.PI / facets;
           for (let f = 0; f < facets; f++) {
             const a = ribOffset + (f / facets) * Math.PI * 2;
@@ -1386,14 +1383,12 @@
             ctx.stroke();
           }
 
-          // Depth rings
           for (let r = 0; r < ringSteps; r++) {
             const d = Math.max(0.03, Math.min(1, (r / ringSteps) + scroll));
             const p = d * d;
             drawOctagonRing(d, "rgba(192, 132, 252, " + (0.1 + p * 0.26).toFixed(2) + ")", 1 + p * 1.5, 0);
           }
 
-          // Dark inner portal core
           drawOctagonRing(0.08, "#38bdf8", 2, 0.92);
 
           if (!dead) {
@@ -1405,7 +1400,6 @@
             speed = Math.min(8.8, speed + 0.0012);
             if (frame % 10 === 0) addPoints(1);
 
-            // Spawn spaced 3D wall blocks (at most 1-2 facets blocked so there's always a wide open route)
             if (frame - lastSpawnFrame >= 52 && frame % Math.max(52, Math.floor(84 - speed * 2.5)) === 0) {
               lastSpawnFrame = frame;
               const blockedFacet = Math.floor(Math.random() * facets);
@@ -1427,7 +1421,6 @@
             }
           }
 
-          // Collectible energy cores
           for (let c = cores.length - 1; c >= 0; c--) {
             const cr = cores[c];
             if (!dead) cr.t += 0.0072 * (speed / 4.6);
@@ -1452,7 +1445,6 @@
             if (cr.t > 1.08) cores.splice(c, 1);
           }
 
-          // 3D extruded wall obstacles along the inner tunnel surface
           for (let i = obstacles.length - 1; i >= 0; i--) {
             const ob = obstacles[i];
             if (!dead) ob.t += 0.0072 * (speed / 4.6);
@@ -1465,345 +1457,6 @@
             const aStart = ob.centerAngle - ob.spanAngle / 2;
             const aEnd = ob.centerAngle + ob.spanAngle / 2;
 
-            // Inner wall quad (extruded inward toward center slightly for 3D block thickness)
             const extrude = 0.86;
             const b0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pBack) };
-            const b1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pBack) };
-            const f0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pFront) };
-            const f1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pFront) };
-
-            const f0In = { x: cx + (f0.x - cx) * extrude, y: cy + (f0.y - cy) * extrude };
-            const f1In = { x: cx + (f1.x - cx) * extrude, y: cy + (f1.y - cy) * extrude };
-
-            // Side wall face along the tunnel
-            ctx.beginPath();
-            ctx.moveTo(b0.x, b0.y);
-            ctx.lineTo(b1.x, b1.y);
-            ctx.lineTo(f1.x, f1.y);
-            ctx.lineTo(f0.x, f0.y);
-            ctx.closePath();
-            ctx.fillStyle = "#be123c";
-            ctx.fill();
-
-            // Front face of the 3D obstacle block
-            ctx.beginPath();
-            ctx.moveTo(f0.x, f0.y);
-            ctx.lineTo(f1.x, f1.y);
-            ctx.lineTo(f1In.x, f1In.y);
-            ctx.lineTo(f0In.x, f0In.y);
-            ctx.closePath();
-            ctx.fillStyle = "#fb7185";
-            ctx.fill();
-            ctx.strokeStyle = "rgba(255,255,255,0.28)";
-            ctx.lineWidth = 1;
-            ctx.stroke();
-
-            // Generous collision check right around the runner's depth plane (t ~ 0.80)
-            if (!dead && ob.t > 0.76 && ob.t < 0.88) {
-              if (Math.abs(normAngleDiff(angle, ob.centerAngle)) < ob.spanAngle * 0.42) {
-                dead = true;
-                playSfx("hit");
-              }
-            }
-
-            if (!ob.passed && ob.t >= 0.88) {
-              ob.passed = true;
-              addPoints(4);
-            }
-            if (ob.t > 1.08) obstacles.splice(i, 1);
-          }
-
-          // Runner craft/orb on tunnel surface
-          const playerPt = getPolyPoint(0.82, angle);
-          const shipR = 15;
-
-          if (!dead && frame % 2 === 0) {
-            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.72, alpha: 0.38 });
-          }
-          for (let tr = trail.length - 1; tr >= 0; tr--) {
-            const pt = trail[tr];
-            pt.r *= 0.91;
-            pt.alpha *= 0.84;
-            if (pt.alpha < 0.03 || pt.r < 2) {
-              trail.splice(tr, 1);
-              continue;
-            }
-            ctx.fillStyle = "rgba(56, 189, 248, " + pt.alpha.toFixed(2) + ")";
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.save();
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 16;
-          const orbGrad = ctx.createRadialGradient(
-            playerPt.x - shipR * 0.35,
-            playerPt.y - shipR * 0.35,
-            shipR * 0.15,
-            playerPt.x,
-            playerPt.y,
-            shipR
-          );
-          orbGrad.addColorStop(0, "#e0f2fe");
-          orbGrad.addColorStop(0.5, "#38bdf8");
-          orbGrad.addColorStop(1, "#0369a1");
-          ctx.fillStyle = orbGrad;
-          ctx.beginPath();
-          ctx.arc(playerPt.x, playerPt.y, shipR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("CLIPPED A WALL BLOCK", W / 2, H / 2 - 10);
-            ctx.font = "15px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Press R or Click Restart to rush again", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(stepTube);
-        }
-
-        stepTube();
-      } else if (game.id === "subway-sprint") {
-        runLaneDodger({ bg: "#141820", track: "#334155", player: "#ff6a1a", hazard: "#eab308", baseSpeed: 6.0 });
-      } else if (game.id === "geo-dash" || game.id === "flappy-wing" || game.id === "color-switcher" || game.id === "devil-level" || game.id === "doodle-bounce" || game.id === "dino-run-3d") {
-        runSideScroller({
-          bg: game.id === "doodle-bounce" ? "#131c1a" : "#121622",
-          player: game.id === "color-switcher" ? "#38bdf8" : "#4ade80",
-          hazard: "#fb7185",
-          speed: 5.8
-        });
-      } else {
-        let targetX = W * 0.65;
-        let targetY = H * 0.5;
-        let px = W * 0.25;
-        let py = H * 0.5;
-        let radius = 20;
-        let items = [];
-        let hazards = [];
-        let frame = 0;
-
-        function spawnWave() {
-          items.push({ x: 90 + Math.random() * (W - 180), y: 70 + Math.random() * (H - 140), r: 12 });
-          if (hazards.length < 7) {
-            hazards.push({
-              x: Math.random() < 0.5 ? 20 : W - 20,
-              y: 40 + Math.random() * (H - 80),
-              vx: (Math.random() * 2 + 1.5) * (Math.random() < 0.5 ? 1 : -1),
-              vy: Math.random() * 2 - 1,
-              r: 13
-            });
-          }
-        }
-
-        const onMove = function(e) {
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = W / rect.width;
-          const scaleY = H / rect.height;
-          targetX = (e.clientX - rect.left) * scaleX;
-          targetY = (e.clientY - rect.top) * scaleY;
-        };
-        const onDown = function(e) { onMove(e); playSfx("blip"); };
-        const onKeys = function(e) {
-          if (e.key.toLowerCase() === "r") {
-            localScore = 0;
-            reportScore(0);
-            radius = 20;
-            items = [];
-            hazards = [];
-            spawnWave();
-          }
-        };
-
-        canvas.addEventListener("mousemove", onMove);
-        canvas.addEventListener("mousedown", onDown);
-        window.addEventListener("keydown", onKeys);
-        extraCleanup = function() {
-          canvas.removeEventListener("mousemove", onMove);
-          canvas.removeEventListener("mousedown", onDown);
-          window.removeEventListener("keydown", onKeys);
-        };
-
-        spawnWave();
-        function step() {
-          frame++;
-          ctx.fillStyle = "#11151d";
-          ctx.fillRect(0, 0, W, H);
-
-          const spd = 6.5;
-          if (keys["arrowleft"] || keys["a"]) targetX -= spd;
-          if (keys["arrowright"] || keys["d"]) targetX += spd;
-          if (keys["arrowup"] || keys["w"]) targetY -= spd;
-          if (keys["arrowdown"] || keys["s"]) targetY += spd;
-
-          px += (targetX - px) * 0.16;
-          py += (targetY - py) * 0.16;
-          px = Math.max(radius, Math.min(W - radius, px));
-          py = Math.max(radius, Math.min(H - radius, py));
-
-          if (items.length < 4 || frame % 95 === 0) spawnWave();
-
-          for (let i = items.length - 1; i >= 0; i--) {
-            const it = items[i];
-            ctx.fillStyle = "#22c55e";
-            ctx.beginPath();
-            ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
-            ctx.fill();
-            if (Math.hypot(it.x - px, it.y - py) < it.r + radius) {
-              playSfx("score");
-              addPoints(10);
-              radius = Math.min(34, radius + 0.4);
-              items.splice(i, 1);
-            }
-          }
-
-          for (let i = hazards.length - 1; i >= 0; i--) {
-            const hz = hazards[i];
-            hz.x += hz.vx;
-            hz.y += hz.vy;
-            if (hz.x < hz.r || hz.x > W - hz.r) hz.vx *= -1;
-            if (hz.y < hz.r || hz.y > H - hz.r) hz.vy *= -1;
-            ctx.fillStyle = "#ef4444";
-            ctx.beginPath();
-            ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (Math.hypot(hz.x - px, hz.y - py) < hz.r + radius - 2) {
-              playSfx("hit");
-              localScore = Math.max(0, localScore - 5);
-              reportScore(localScore);
-              radius = 20;
-              hz.x = W / 2;
-              hz.y = 30;
-            }
-          }
-
-          ctx.fillStyle = "#ff6a1a";
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fill();
-
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-    }
-
-    document.getElementById("homeLogoBtn").addEventListener("click", function() {
-      activeFeed = "all";
-      activeCat = null;
-      searchQuery = "";
-      document.getElementById("searchInput").value = "";
-      syncFilterButtons();
-      renderGrid();
-    });
-
-    document.querySelectorAll("#feedFilters .pill-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        activeFeed = btn.dataset.feed;
-        activeCat = null;
-        syncFilterButtons();
-        renderGrid();
-      });
-    });
-
-    document.querySelectorAll("#categoryFilters .pill-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        const clicked = btn.dataset.cat;
-        activeCat = activeCat === clicked ? null : clicked;
-        syncFilterButtons();
-        renderGrid();
-      });
-    });
-
-    function syncFilterButtons() {
-      document.querySelectorAll("#feedFilters .pill-btn").forEach(function(b) {
-        b.classList.toggle("active", !activeCat && b.dataset.feed === activeFeed);
-      });
-      document.querySelectorAll("#categoryFilters .pill-btn").forEach(function(b) {
-        b.classList.toggle("active", activeCat === b.dataset.cat);
-      });
-    }
-
-    document.getElementById("searchInput").addEventListener("input", function(e) {
-      searchQuery = e.target.value;
-      renderGrid();
-    });
-
-    const iconsBtn = document.getElementById("toggleIconsBtn");
-    function syncPrefsButtons() {
-      iconsBtn.classList.toggle("muted", !prefs.showIcons);
-      iconsBtn.textContent = prefs.showIcons ? "Icons" : "Icons Off";
-
-      const sfxBtn = document.getElementById("toggleSfxBtn");
-      sfxBtn.classList.toggle("muted", !prefs.sfx);
-      sfxBtn.textContent = prefs.sfx ? "SFX On" : "SFX Off";
-    }
-
-    iconsBtn.addEventListener("click", function() {
-      prefs.showIcons = !prefs.showIcons;
-      saveJson(STORAGE_PREFS_KEY, prefs);
-      syncPrefsButtons();
-      renderGrid();
-      if (activeGame) {
-        const mi = document.getElementById("modalIcon");
-        mi.onerror = function() { mi.onerror = null; mi.src = BLANK_FALLBACK; };
-        mi.src = prefs.showIcons ? activeGame.img : BLANK_FALLBACK;
-        renderSideRail(activeGame.id);
-      }
-    });
-
-    document.getElementById("toggleSfxBtn").addEventListener("click", function() {
-      prefs.sfx = !prefs.sfx;
-      saveJson(STORAGE_PREFS_KEY, prefs);
-      syncPrefsButtons();
-    });
-
-    document.getElementById("resetScoresBtn").addEventListener("click", function() {
-      highScores = {};
-      saveJson(STORAGE_SCORES_KEY, highScores);
-      updateScoreSummary();
-      if (activeGame) document.getElementById("hudBest").textContent = "0";
-      renderGrid();
-    });
-
-    document.getElementById("restartGameBtn").addEventListener("click", function() {
-      if (activeGame) launchGameEngine(activeGame);
-    });
-
-    document.getElementById("theaterBtn").addEventListener("click", function() {
-      document.getElementById("playerShell").classList.toggle("theater");
-    });
-
-    document.getElementById("fullscreenBtn").addEventListener("click", function() {
-      const shell = document.getElementById("playerShell");
-      if (!document.fullscreenElement && shell.requestFullscreen) {
-        shell.requestFullscreen().catch(function() {});
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(function() {});
-      }
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    document.getElementById("playModal").addEventListener("click", function(e) {
-      if (e.target.id === "playModal") closeModal();
-    });
-
-    window.addEventListener("keydown", function(e) {
-      if (e.key === "Escape" && document.getElementById("playModal").classList.contains("open")) {
-        closeModal();
-      }
-    });
-
-    syncPrefsButtons();
-    updateScoreSummary();
-    renderGrid();
-  </script>
-</body>
-</html>
+            const b1 = { x: cx + Math.cos(aEnd) * (farRx +
