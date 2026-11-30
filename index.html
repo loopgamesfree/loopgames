@@ -431,7 +431,7 @@
 
     const GAMES = [
       { id: "slope-ball", title: "Slope Ball", img: "./IMG_5035.png", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to steer" },
-      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the tunnel" },
+      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the 3D tunnel" },
       { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click to jump" },
       { id: "subway-sprint", title: "Subway Sprint", img: "./IMG_5043.jpeg", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to switch lanes" },
       { id: "crossy-hop", title: "Crossy Hop", img: "./IMG_5044.webp", cat: "Arcade", feeds: ["new"], controls: "WASD or Arrow Keys to hop across lanes" },
@@ -1254,30 +1254,35 @@
 
         stepSlope();
       } else if (game.id === "tube-rush") {
-        // Angle around the cylinder where 0 = top, PI/2 = right, PI = bottom, 3PI/2 = left
-        let angle = Math.PI;
+        // 3D Octagonal Tunnel Runner with generous openings & extruded wall blocks
+        const cx = W / 2;
+        const cy = H / 2 + 8;
+        const nearRx = 290;
+        const nearRy = 195;
+        const farRx = 62;
+        const farRy = 42;
+        const facets = 8;
+
+        let angle = Math.PI * 0.5; // Bottom of the tunnel
         let angularVel = 0;
-        let speed = 6.5;
-        let rings = [];
-        let gems = [];
+        let speed = 4.6;
+        let obstacles = [];
+        let cores = [];
+        let trail = [];
         let frame = 0;
         let dead = false;
-        let lastRingFrame = -999;
-
-        const cx = W / 2;
-        const cy = H / 2 + 12;
-        const minR = 24;
-        const maxR = 215;
+        let lastSpawnFrame = -999;
 
         function resetTube() {
-          angle = Math.PI;
+          angle = Math.PI * 0.5;
           angularVel = 0;
-          speed = 6.5;
-          rings = [];
-          gems = [];
+          speed = 4.6;
+          obstacles = [];
+          cores = [];
+          trail = [];
           frame = 0;
           dead = false;
-          lastRingFrame = -999;
+          lastSpawnFrame = -999;
           localScore = 0;
           reportScore(0);
         }
@@ -1288,152 +1293,274 @@
         window.addEventListener("keydown", onTubeKey);
         extraCleanup = function() { window.removeEventListener("keydown", onTubeKey); };
 
-        function normDiff(a, b) {
-          let d = ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-          return d;
+        function getPolyPoint(depthT, theta) {
+          const p = depthT * depthT;
+          const rx = farRx + (nearRx - farRx) * p;
+          const ry = farRy + (nearRy - farRy) * p;
+          return {
+            x: cx + Math.cos(theta) * rx,
+            y: cy + Math.sin(theta) * ry,
+            rx: rx,
+            ry: ry,
+            p: p
+          };
+        }
+
+        function drawOctagonRing(depthT, strokeColor, lineWidth, fillAlpha) {
+          const p = depthT * depthT;
+          const rx = farRx + (nearRx - farRx) * p;
+          const ry = farRy + (nearRy - farRy) * p;
+          const offset = Math.PI / facets;
+
+          ctx.beginPath();
+          for (let i = 0; i <= facets; i++) {
+            const a = offset + (i / facets) * Math.PI * 2;
+            const px = cx + Math.cos(a) * rx;
+            const py = cy + Math.sin(a) * ry;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          if (fillAlpha > 0) {
+            ctx.fillStyle = "rgba(24, 15, 48, " + fillAlpha + ")";
+            ctx.fill();
+          }
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+
+        function normAngleDiff(a, b) {
+          return ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
         }
 
         function stepTube() {
           frame++;
-          ctx.fillStyle = "#080612";
-          ctx.fillRect(0, 0, W, H);
 
-          // Radial tunnel glow
-          const bgGrad = ctx.createRadialGradient(cx, cy, minR * 0.4, cx, cy, maxR + 30);
-          bgGrad.addColorStop(0, "#1d1138");
-          bgGrad.addColorStop(0.65, "#0e0a1d");
-          bgGrad.addColorStop(1, "#05040a");
+          const bgGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, nearRx + 40);
+          bgGrad.addColorStop(0, "#241247");
+          bgGrad.addColorStop(0.55, "#0d081c");
+          bgGrad.addColorStop(1, "#050409");
           ctx.fillStyle = bgGrad;
           ctx.fillRect(0, 0, W, H);
 
+          // Draw 3D tunnel wall panels from back to front
+          const ringSteps = 8;
+          const scroll = ((frame * speed * 0.0022) % (1 / ringSteps));
+          for (let r = ringSteps - 1; r >= 0; r--) {
+            const d0 = Math.max(0.02, Math.min(1, (r / ringSteps) + scroll));
+            const d1 = Math.max(0.02, Math.min(1, ((r + 1) / ringSteps) + scroll));
+            const p0 = d0 * d0;
+            const p1 = d1 * d1;
+            const rx0 = farRx + (nearRx - farRx) * p0;
+            const ry0 = farRy + (nearRy - farRy) * p0;
+            const rx1 = farRx + (nearRx - farRx) * p1;
+            const ry1 = farRy + (nearRy - farRy) * p1;
+            const rotOff = Math.PI / facets;
+
+            for (let f = 0; f < facets; f++) {
+              const a0 = rotOff + (f / facets) * Math.PI * 2;
+              const a1 = rotOff + ((f + 1) / facets) * Math.PI * 2;
+              const shade = f % 2 === 0 ? 0.08 + p1 * 0.14 : 0.05 + p1 * 0.1;
+
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a0) * rx0, cy + Math.sin(a0) * ry0);
+              ctx.lineTo(cx + Math.cos(a1) * rx0, cy + Math.sin(a1) * ry0);
+              ctx.lineTo(cx + Math.cos(a1) * rx1, cy + Math.sin(a1) * ry1);
+              ctx.lineTo(cx + Math.cos(a0) * rx1, cy + Math.sin(a0) * ry1);
+              ctx.closePath();
+              ctx.fillStyle = "rgba(124, 58, 237, " + shade.toFixed(3) + ")";
+              ctx.fill();
+            }
+          }
+
+          // Longitudinal neon ribs along tunnel corners
+          const ribOffset = Math.PI / facets;
+          for (let f = 0; f < facets; f++) {
+            const a = ribOffset + (f / facets) * Math.PI * 2;
+            ctx.strokeStyle = f % 2 === 0 ? "rgba(56, 189, 248, 0.24)" : "rgba(168, 85, 247, 0.24)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * farRx, cy + Math.sin(a) * farRy);
+            ctx.lineTo(cx + Math.cos(a) * nearRx, cy + Math.sin(a) * nearRy);
+            ctx.stroke();
+          }
+
+          // Depth rings
+          for (let r = 0; r < ringSteps; r++) {
+            const d = Math.max(0.03, Math.min(1, (r / ringSteps) + scroll));
+            const p = d * d;
+            drawOctagonRing(d, "rgba(192, 132, 252, " + (0.1 + p * 0.26).toFixed(2) + ")", 1 + p * 1.5, 0);
+          }
+
+          // Dark inner portal core
+          drawOctagonRing(0.08, "#38bdf8", 2, 0.92);
+
           if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.011;
-            if (keys["arrowright"] || keys["d"]) angularVel += 0.011;
-            angularVel *= 0.84;
+            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.012;
+            if (keys["arrowright"] || keys["d"]) angularVel += 0.012;
+            angularVel *= 0.85;
             angle = (angle + angularVel + Math.PI * 2) % (Math.PI * 2);
 
-            speed = Math.min(12.5, speed + 0.0022);
-            if (frame % 8 === 0) addPoints(1);
+            speed = Math.min(8.8, speed + 0.0012);
+            if (frame % 10 === 0) addPoints(1);
 
-            if (frame - lastRingFrame >= 24 && frame % Math.max(24, Math.floor(46 - speed * 1.4)) === 0) {
-              lastRingFrame = frame;
-              // Gap arc where player can pass safely; rest of ring is a hazard wall
-              const gapCenter = Math.random() * Math.PI * 2;
-              const gapSpan = 1.05;
-              rings.push({ t: 0.04, gapCenter: gapCenter, gapSpan: gapSpan, passed: false });
+            // Spawn spaced 3D wall blocks (at most 1-2 facets blocked so there's always a wide open route)
+            if (frame - lastSpawnFrame >= 52 && frame % Math.max(52, Math.floor(84 - speed * 2.5)) === 0) {
+              lastSpawnFrame = frame;
+              const blockedFacet = Math.floor(Math.random() * facets);
+              const blockCenterAngle = ribOffset + ((blockedFacet + 0.5) / facets) * Math.PI * 2;
+              obstacles.push({
+                t: 0.06,
+                centerAngle: blockCenterAngle,
+                spanAngle: (Math.PI * 2 / facets) * 0.88,
+                passed: false
+              });
             }
-            if (frame % 70 === 0) {
-              gems.push({ t: 0.04, gAngle: Math.random() * Math.PI * 2 });
+
+            if (frame % 95 === 0) {
+              const cFacet = Math.floor(Math.random() * facets);
+              cores.push({
+                t: 0.06,
+                cAngle: ribOffset + ((cFacet + 0.5) / facets) * Math.PI * 2
+              });
             }
           }
 
-          // Draw perspective tunnel rings + hazard segments
-          const numDepthRings = 7;
-          const scrollOffset = ((frame * speed * 0.004) % (1 / numDepthRings));
-          for (let i = 0; i < numDepthRings; i++) {
-            const frac = Math.min(1, (i / numDepthRings) + scrollOffset);
-            const p = frac * frac;
-            const r = minR + (maxR - minR) * p;
-            ctx.strokeStyle = "rgba(139, 92, 246, " + (0.12 + p * 0.25) + ")";
-            ctx.lineWidth = 1 + p * 1.5;
-            ctx.beginPath();
-            ctx.arc(cx, cy, r, 0, Math.PI * 2);
-            ctx.stroke();
-          }
-
-          // Spokes radiating from center
-          for (let s = 0; s < 8; s++) {
-            const sa = (s / 8) * Math.PI * 2;
-            ctx.strokeStyle = "rgba(56, 189, 248, 0.1)";
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(sa) * minR, cy + Math.sin(sa) * minR);
-            ctx.lineTo(cx + Math.cos(sa) * maxR, cy + Math.sin(sa) * maxR);
-            ctx.stroke();
-          }
-
-          // Collectible cyan gems
-          for (let g = gems.length - 1; g >= 0; g--) {
-            const gm = gems[g];
-            if (!dead) gm.t += 0.013 * (speed / 6.5);
-            const p = gm.t * gm.t;
-            const gr = minR + (maxR - minR) * p;
-            const gx = cx + Math.cos(gm.gAngle) * gr;
-            const gy = cy + Math.sin(gm.gAngle) * gr;
-            const gSize = Math.max(3, 9 * p);
-
-            ctx.fillStyle = "#38bdf8";
-            ctx.beginPath();
-            ctx.arc(gx, gy, gSize, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (!dead && gm.t > 0.72 && gm.t < 0.94 && Math.abs(normDiff(angle, gm.gAngle)) < 0.25) {
-              playSfx("score");
-              addPoints(10);
-              gems.splice(g, 1);
-              continue;
-            }
-            if (gm.t > 1.08) gems.splice(g, 1);
-          }
-
-          // Approaching obstacle arcs
-          for (let i = rings.length - 1; i >= 0; i--) {
-            const rg = rings[i];
-            if (!dead) rg.t += 0.013 * (speed / 6.5);
-            const p = rg.t * rg.t;
-            const r = minR + (maxR - minR) * p;
-            const arcThickness = Math.max(4, 18 * p);
-
-            const hazardStart = rg.gapCenter + rg.gapSpan / 2;
-            const hazardEnd = rg.gapCenter + Math.PI * 2 - rg.gapSpan / 2;
+          // Collectible energy cores
+          for (let c = cores.length - 1; c >= 0; c--) {
+            const cr = cores[c];
+            if (!dead) cr.t += 0.0072 * (speed / 4.6);
+            const pt = getPolyPoint(cr.t, cr.cAngle);
+            const rSize = Math.max(4, 11 * pt.p);
 
             ctx.save();
-            ctx.shadowColor = "#f43f5e";
-            ctx.shadowBlur = 10 * p;
-            ctx.strokeStyle = "#fb7185";
-            ctx.lineWidth = arcThickness;
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 10 * pt.p;
+            ctx.fillStyle = "#38bdf8";
             ctx.beginPath();
-            ctx.arc(cx, cy, r, hazardStart, hazardEnd);
-            ctx.stroke();
+            ctx.arc(pt.x, pt.y, rSize, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
 
-            // Check collision near the front rim where player orbits
-            if (!dead && rg.t > 0.76 && rg.t < 0.92) {
-              const diffFromGap = Math.abs(normDiff(angle, rg.gapCenter));
-              if (diffFromGap > rg.gapSpan * 0.44) {
+            if (!dead && cr.t > 0.72 && cr.t < 0.92 && Math.abs(normAngleDiff(angle, cr.cAngle)) < 0.36) {
+              playSfx("score");
+              addPoints(10);
+              cores.splice(c, 1);
+              continue;
+            }
+            if (cr.t > 1.08) cores.splice(c, 1);
+          }
+
+          // 3D extruded wall obstacles along the inner tunnel surface
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const ob = obstacles[i];
+            if (!dead) ob.t += 0.0072 * (speed / 4.6);
+            const tBack = Math.max(0.03, ob.t - 0.055);
+            const tFront = Math.min(1.04, ob.t);
+
+            const pBack = tBack * tBack;
+            const pFront = tFront * tFront;
+
+            const aStart = ob.centerAngle - ob.spanAngle / 2;
+            const aEnd = ob.centerAngle + ob.spanAngle / 2;
+
+            // Inner wall quad (extruded inward toward center slightly for 3D block thickness)
+            const extrude = 0.86;
+            const b0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pBack) };
+            const b1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pBack) };
+            const f0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pFront) };
+            const f1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pFront) };
+
+            const f0In = { x: cx + (f0.x - cx) * extrude, y: cy + (f0.y - cy) * extrude };
+            const f1In = { x: cx + (f1.x - cx) * extrude, y: cy + (f1.y - cy) * extrude };
+
+            // Side wall face along the tunnel
+            ctx.beginPath();
+            ctx.moveTo(b0.x, b0.y);
+            ctx.lineTo(b1.x, b1.y);
+            ctx.lineTo(f1.x, f1.y);
+            ctx.lineTo(f0.x, f0.y);
+            ctx.closePath();
+            ctx.fillStyle = "#be123c";
+            ctx.fill();
+
+            // Front face of the 3D obstacle block
+            ctx.beginPath();
+            ctx.moveTo(f0.x, f0.y);
+            ctx.lineTo(f1.x, f1.y);
+            ctx.lineTo(f1In.x, f1In.y);
+            ctx.lineTo(f0In.x, f0In.y);
+            ctx.closePath();
+            ctx.fillStyle = "#fb7185";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.28)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Generous collision check right around the runner's depth plane (t ~ 0.80)
+            if (!dead && ob.t > 0.76 && ob.t < 0.88) {
+              if (Math.abs(normAngleDiff(angle, ob.centerAngle)) < ob.spanAngle * 0.42) {
                 dead = true;
                 playSfx("hit");
               }
             }
 
-            if (!rg.passed && rg.t >= 0.92) {
-              rg.passed = true;
+            if (!ob.passed && ob.t >= 0.88) {
+              ob.passed = true;
               addPoints(4);
             }
-            if (rg.t > 1.08) rings.splice(i, 1);
+            if (ob.t > 1.08) obstacles.splice(i, 1);
           }
 
-          // Player runner orbiting inside the tunnel
-          const playerR = minR + (maxR - minR) * 0.72;
-          const px = cx + Math.cos(angle) * playerR;
-          const py = cy + Math.sin(angle) * playerR;
+          // Runner craft/orb on tunnel surface
+          const playerPt = getPolyPoint(0.82, angle);
+          const shipR = 15;
+
+          if (!dead && frame % 2 === 0) {
+            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.72, alpha: 0.38 });
+          }
+          for (let tr = trail.length - 1; tr >= 0; tr--) {
+            const pt = trail[tr];
+            pt.r *= 0.91;
+            pt.alpha *= 0.84;
+            if (pt.alpha < 0.03 || pt.r < 2) {
+              trail.splice(tr, 1);
+              continue;
+            }
+            ctx.fillStyle = "rgba(56, 189, 248, " + pt.alpha.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
 
           ctx.save();
           ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 14;
-          ctx.fillStyle = "#7dd3fc";
+          ctx.shadowBlur = 16;
+          const orbGrad = ctx.createRadialGradient(
+            playerPt.x - shipR * 0.35,
+            playerPt.y - shipR * 0.35,
+            shipR * 0.15,
+            playerPt.x,
+            playerPt.y,
+            shipR
+          );
+          orbGrad.addColorStop(0, "#e0f2fe");
+          orbGrad.addColorStop(0.5, "#38bdf8");
+          orbGrad.addColorStop(1, "#0369a1");
+          ctx.fillStyle = orbGrad;
           ctx.beginPath();
-          ctx.arc(px, py, 12, 0, Math.PI * 2);
+          ctx.arc(playerPt.x, playerPt.y, shipR, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
 
           if (dead) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.74)";
+            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
             ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = "#ffffff";
             ctx.font = "bold 28px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("SHATTERED IN TUNNEL", W / 2, H / 2 - 10);
+            ctx.fillText("CLIPPED A WALL BLOCK", W / 2, H / 2 - 10);
             ctx.font = "15px sans-serif";
             ctx.fillStyle = "#cbd5e1";
             ctx.fillText("Press R or Click Restart to rush again", W / 2, H / 2 + 24);
