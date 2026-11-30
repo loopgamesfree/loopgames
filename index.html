@@ -431,8 +431,8 @@
 
     const GAMES = [
       { id: "slope-ball", title: "Slope Ball", img: "./IMG_5035.png", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to steer" },
-      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave" },
-      { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click to jump over 3D hazards" },
+      { id: "tube-rush", title: "Tube Rush", img: "./IMG_5036.jpeg", cat: "Arcade", feeds: ["hot", "exclusive"], controls: "A / D or Left / Right Arrow to weave around the 3D tunnel" },
+      { id: "geo-dash", title: "Geo Dash", img: "./IMG_5037.png", cat: "Arcade", feeds: ["hot", "best"], controls: "Space, W, Up Arrow, or Click/Tap for instant jump" },
       { id: "subway-sprint", title: "Subway Sprint", img: "./IMG_5043.jpeg", cat: "Arcade", feeds: ["hot", "best"], controls: "A / D or Left / Right Arrow to switch lanes" },
       { id: "crossy-hop", title: "Crossy Hop", img: "./IMG_5044.webp", cat: "Arcade", feeds: ["new"], controls: "WASD or Arrow Keys to hop across lanes" },
       { id: "flappy-wing", title: "Flappy Wing", img: "./IMG_5045.jpeg", cat: "Arcade", feeds: ["best"], controls: "Space, W, Up Arrow, or Click to flap" },
@@ -1253,59 +1253,423 @@
         }
 
         stepSlope();
+      } else if (game.id === "tube-rush") {
+        // 3D Octagonal Tunnel Runner with generous openings, extruded wall blocks & energy cores
+        const cx = W / 2;
+        const cy = H / 2 + 8;
+        const nearRx = 290;
+        const nearRy = 195;
+        const farRx = 62;
+        const farRy = 42;
+        const facets = 8;
+        const ribOffset = Math.PI / facets;
+
+        let angle = Math.PI * 0.5;
+        let angularVel = 0;
+        let speed = 4.6;
+        let obstacles = [];
+        let cores = [];
+        let trail = [];
+        let frame = 0;
+        let dead = false;
+        let lastSpawnFrame = -999;
+
+        function resetTube() {
+          angle = Math.PI * 0.5;
+          angularVel = 0;
+          speed = 4.6;
+          obstacles = [];
+          cores = [];
+          trail = [];
+          frame = 0;
+          dead = false;
+          lastSpawnFrame = -999;
+          localScore = 0;
+          reportScore(0);
+        }
+
+        const onTubeKey = function(e) {
+          if (e.key.toLowerCase() === "r") resetTube();
+        };
+        window.addEventListener("keydown", onTubeKey);
+        extraCleanup = function() { window.removeEventListener("keydown", onTubeKey); };
+
+        function getPolyPoint(depthT, theta) {
+          const p = depthT * depthT;
+          const rx = farRx + (nearRx - farRx) * p;
+          const ry = farRy + (nearRy - farRy) * p;
+          return {
+            x: cx + Math.cos(theta) * rx,
+            y: cy + Math.sin(theta) * ry,
+            rx: rx,
+            ry: ry,
+            p: p
+          };
+        }
+
+        function drawOctagonRing(depthT, strokeColor, lineWidth, fillAlpha) {
+          const p = depthT * depthT;
+          const rx = farRx + (nearRx - farRx) * p;
+          const ry = farRy + (nearRy - farRy) * p;
+
+          ctx.beginPath();
+          for (let i = 0; i <= facets; i++) {
+            const a = ribOffset + (i / facets) * Math.PI * 2;
+            const px = cx + Math.cos(a) * rx;
+            const py = cy + Math.sin(a) * ry;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          if (fillAlpha > 0) {
+            ctx.fillStyle = "rgba(24, 15, 48, " + fillAlpha + ")";
+            ctx.fill();
+          }
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+
+        function normAngleDiff(a, b) {
+          return ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        }
+
+        function stepTube() {
+          frame++;
+
+          const bgGrad = ctx.createRadialGradient(cx, cy, 12, cx, cy, nearRx + 40);
+          bgGrad.addColorStop(0, "#241247");
+          bgGrad.addColorStop(0.55, "#0d081c");
+          bgGrad.addColorStop(1, "#050409");
+          ctx.fillStyle = bgGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          const ringSteps = 8;
+          const scroll = ((frame * speed * 0.0022) % (1 / ringSteps));
+          for (let r = ringSteps - 1; r >= 0; r--) {
+            const d0 = Math.max(0.02, Math.min(1, (r / ringSteps) + scroll));
+            const d1 = Math.max(0.02, Math.min(1, ((r + 1) / ringSteps) + scroll));
+            const p0 = d0 * d0;
+            const p1 = d1 * d1;
+            const rx0 = farRx + (nearRx - farRx) * p0;
+            const ry0 = farRy + (nearRy - farRy) * p0;
+            const rx1 = farRx + (nearRx - farRx) * p1;
+            const ry1 = farRy + (nearRy - farRy) * p1;
+
+            for (let f = 0; f < facets; f++) {
+              const a0 = ribOffset + (f / facets) * Math.PI * 2;
+              const a1 = ribOffset + ((f + 1) / facets) * Math.PI * 2;
+              const shade = f % 2 === 0 ? 0.08 + p1 * 0.14 : 0.05 + p1 * 0.1;
+
+              ctx.beginPath();
+              ctx.moveTo(cx + Math.cos(a0) * rx0, cy + Math.sin(a0) * ry0);
+              ctx.lineTo(cx + Math.cos(a1) * rx0, cy + Math.sin(a1) * ry0);
+              ctx.lineTo(cx + Math.cos(a1) * rx1, cy + Math.sin(a1) * ry1);
+              ctx.lineTo(cx + Math.cos(a0) * rx1, cy + Math.sin(a0) * ry1);
+              ctx.closePath();
+              ctx.fillStyle = "rgba(124, 58, 237, " + shade.toFixed(3) + ")";
+              ctx.fill();
+            }
+          }
+
+          for (let f = 0; f < facets; f++) {
+            const a = ribOffset + (f / facets) * Math.PI * 2;
+            ctx.strokeStyle = f % 2 === 0 ? "rgba(56, 189, 248, 0.24)" : "rgba(168, 85, 247, 0.24)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * farRx, cy + Math.sin(a) * farRy);
+            ctx.lineTo(cx + Math.cos(a) * nearRx, cy + Math.sin(a) * nearRy);
+            ctx.stroke();
+          }
+
+          for (let r = 0; r < ringSteps; r++) {
+            const d = Math.max(0.03, Math.min(1, (r / ringSteps) + scroll));
+            const p = d * d;
+            drawOctagonRing(d, "rgba(192, 132, 252, " + (0.1 + p * 0.26).toFixed(2) + ")", 1 + p * 1.5, 0);
+          }
+
+          drawOctagonRing(0.08, "#38bdf8", 2, 0.92);
+
+          if (!dead) {
+            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.0125;
+            if (keys["arrowright"] || keys["d"]) angularVel += 0.0125;
+            angularVel *= 0.85;
+            angle = (angle + angularVel + Math.PI * 2) % (Math.PI * 2);
+
+            speed = Math.min(8.8, speed + 0.0012);
+            if (frame % 10 === 0) addPoints(1);
+
+            if (frame - lastSpawnFrame >= 52 && frame % Math.max(52, Math.floor(84 - speed * 2.5)) === 0) {
+              lastSpawnFrame = frame;
+              const blockedFacet = Math.floor(Math.random() * facets);
+              const blockCenterAngle = ribOffset + ((blockedFacet + 0.5) / facets) * Math.PI * 2;
+              obstacles.push({
+                t: 0.06,
+                centerAngle: blockCenterAngle,
+                spanAngle: (Math.PI * 2 / facets) * 0.86,
+                passed: false
+              });
+            }
+
+            if (frame % 95 === 0) {
+              const cFacet = Math.floor(Math.random() * facets);
+              cores.push({
+                t: 0.06,
+                cAngle: ribOffset + ((cFacet + 0.5) / facets) * Math.PI * 2
+              });
+            }
+          }
+
+          for (let c = cores.length - 1; c >= 0; c--) {
+            const cr = cores[c];
+            if (!dead) cr.t += 0.0072 * (speed / 4.6);
+            const pt = getPolyPoint(cr.t, cr.cAngle);
+            const rSize = Math.max(4, 11 * pt.p);
+
+            ctx.save();
+            ctx.shadowColor = "#38bdf8";
+            ctx.shadowBlur = 10 * pt.p;
+            ctx.fillStyle = "#38bdf8";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, rSize, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            if (!dead && cr.t > 0.72 && cr.t < 0.92 && Math.abs(normAngleDiff(angle, cr.cAngle)) < 0.36) {
+              playSfx("score");
+              addPoints(10);
+              cores.splice(c, 1);
+              continue;
+            }
+            if (cr.t > 1.08) cores.splice(c, 1);
+          }
+
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const ob = obstacles[i];
+            if (!dead) ob.t += 0.0072 * (speed / 4.6);
+            const tBack = Math.max(0.03, ob.t - 0.055);
+            const tFront = Math.min(1.04, ob.t);
+
+            const pBack = tBack * tBack;
+            const pFront = tFront * tFront;
+
+            const aStart = ob.centerAngle - ob.spanAngle / 2;
+            const aEnd = ob.centerAngle + ob.spanAngle / 2;
+
+            const extrude = 0.86;
+            const b0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pBack) };
+            const b1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pBack), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pBack) };
+            const f0 = { x: cx + Math.cos(aStart) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aStart) * (farRy + (nearRy - farRy) * pFront) };
+            const f1 = { x: cx + Math.cos(aEnd) * (farRx + (nearRx - farRx) * pFront), y: cy + Math.sin(aEnd) * (farRy + (nearRy - farRy) * pFront) };
+
+            const f0In = { x: cx + (f0.x - cx) * extrude, y: cy + (f0.y - cy) * extrude };
+            const f1In = { x: cx + (f1.x - cx) * extrude, y: cy + (f1.y - cy) * extrude };
+
+            ctx.beginPath();
+            ctx.moveTo(b0.x, b0.y);
+            ctx.lineTo(b1.x, b1.y);
+            ctx.lineTo(f1.x, f1.y);
+            ctx.lineTo(f0.x, f0.y);
+            ctx.closePath();
+            ctx.fillStyle = "#be123c";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(f0.x, f0.y);
+            ctx.lineTo(f1.x, f1.y);
+            ctx.lineTo(f1In.x, f1In.y);
+            ctx.lineTo(f0In.x, f0In.y);
+            ctx.closePath();
+            ctx.fillStyle = "#fb7185";
+            ctx.fill();
+            ctx.strokeStyle = "rgba(255,255,255,0.28)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            if (!dead && ob.t > 0.77 && ob.t < 0.87) {
+              if (Math.abs(normAngleDiff(angle, ob.centerAngle)) < ob.spanAngle * 0.39) {
+                dead = true;
+                playSfx("hit");
+              }
+            }
+
+            if (!ob.passed && ob.t >= 0.87) {
+              ob.passed = true;
+              addPoints(4);
+            }
+            if (ob.t > 1.08) obstacles.splice(i, 1);
+          }
+
+          const playerPt = getPolyPoint(0.82, angle);
+          const shipR = 15;
+
+          if (!dead && frame % 2 === 0) {
+            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.72, alpha: 0.38 });
+          }
+          for (let tr = trail.length - 1; tr >= 0; tr--) {
+            const pt = trail[tr];
+            pt.r *= 0.91;
+            pt.alpha *= 0.84;
+            if (pt.alpha < 0.03 || pt.r < 2) {
+              trail.splice(tr, 1);
+              continue;
+            }
+            ctx.fillStyle = "rgba(56, 189, 248, " + pt.alpha.toFixed(2) + ")";
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          ctx.save();
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 16;
+          const orbGrad = ctx.createRadialGradient(
+            playerPt.x - shipR * 0.35,
+            playerPt.y - shipR * 0.35,
+            shipR * 0.15,
+            playerPt.x,
+            playerPt.y,
+            shipR
+          );
+          orbGrad.addColorStop(0, "#e0f2fe");
+          orbGrad.addColorStop(0.5, "#38bdf8");
+          orbGrad.addColorStop(1, "#0369a1");
+          ctx.fillStyle = orbGrad;
+          ctx.beginPath();
+          ctx.arc(playerPt.x, playerPt.y, shipR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          if (dead) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("CLIPPED A WALL BLOCK", W / 2, H / 2 - 10);
+            ctx.font = "15px sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText("Press R or Click Restart to rush again", W / 2, H / 2 + 24);
+          }
+
+          gameLoopId = requestAnimationFrame(stepTube);
+        }
+
+        stepTube();
       } else if (game.id === "geo-dash") {
-        // 3D-styled Geo Dash with isometric/extruded blocks, spikes, rotating cube, and scrolling floor grid
+        // 3D-styled Geo Dash: zero-delay jump, snappy gravity, patterned level chunks, forgiving hitboxes
         const groundY = H - 82;
-        const px = 155;
+        const px = 150;
         const cubeSize = 36;
         let py = groundY - cubeSize;
         let vy = 0;
         let jumping = false;
+        let jumpBuffer = 0;
         let cubeAngle = 0;
         let obstacles = [];
         let orbs = [];
         let trail = [];
         let frame = 0;
         let dead = false;
-        let speed = 6.5;
+        let speed = 7.2;
+        let nextSpawnX = W + 80;
+        let patternIndex = 0;
 
-        function jumpDash() {
-          if (dead) { resetDash(); return; }
-          if (!jumping) {
-            vy = -13.2;
-            jumping = true;
-            playSfx("blip");
+        // Structured 3D level patterns: [dx, kind, w, h, hasOrbAbove]
+        const PATTERNS = [
+          [[0, "spike", 30, 32, true]],
+          [[0, "block", 42, 38, true]],
+          [[0, "spike", 30, 32, false], [145, "spike", 30, 32, true]],
+          [[0, "block", 42, 36, false], [115, "spike", 30, 32, true]],
+          [[0, "block", 44, 34, false], [84, "block", 44, 58, true]],
+          [[0, "spike", 30, 32, false], [135, "block", 44, 38, false], [240, "spike", 30, 32, true]]
+        ];
+
+        function queuePatternAt(startX) {
+          const pat = PATTERNS[patternIndex % PATTERNS.length];
+          patternIndex++;
+          let maxRight = startX;
+          for (let i = 0; i < pat.length; i++) {
+            const item = pat[i];
+            const ox = startX + item[0];
+            obstacles.push({
+              kind: item[1],
+              x: ox,
+              y: groundY,
+              w: item[2],
+              h: item[3],
+              passed: false
+            });
+            if (item[4]) {
+              orbs.push({
+                x: ox + item[2] / 2,
+                y: groundY - item[3] - 42,
+                r: 8
+              });
+            }
+            maxRight = Math.max(maxRight, ox + item[2]);
           }
+          // Fair landing & rhythm gap based on speed
+          nextSpawnX = maxRight + Math.max(210, Math.floor(speed * 29));
+        }
+
+        function triggerJump() {
+          if (dead) {
+            resetDash();
+            return;
+          }
+          jumpBuffer = 6; // 6-frame input buffer for instant response even right before touching ground
+        }
+
+        function executeJumpNow() {
+          vy = -14.2; // Faster initial pop
+          jumping = true;
+          jumpBuffer = 0;
+          playSfx("blip");
         }
 
         function resetDash() {
           py = groundY - cubeSize;
           vy = 0;
           jumping = false;
+          jumpBuffer = 0;
           cubeAngle = 0;
           obstacles = [];
           orbs = [];
           trail = [];
           frame = 0;
           dead = false;
-          speed = 6.5;
+          speed = 7.2;
+          nextSpawnX = W + 60;
+          patternIndex = 0;
           localScore = 0;
           reportScore(0);
+          queuePatternAt(nextSpawnX);
         }
 
-        const onDashKey = function(e) {
+        const onDashKeyDown = function(e) {
+          if (e.repeat) return; // Ignore OS key-repeat lag
           const k = e.key.toLowerCase();
-          if (k === " " || k === "w" || k === "arrowup") jumpDash();
-          if (k === "r") resetDash();
+          if (k === " " || k === "w" || k === "arrowup") {
+            triggerJump();
+          } else if (k === "r") {
+            resetDash();
+          }
         };
-        const onDashClick = function() { jumpDash(); };
 
-        window.addEventListener("keydown", onDashKey);
-        canvas.addEventListener("mousedown", onDashClick);
-        extraCleanup = function() {
-          window.removeEventListener("keydown", onDashKey);
-          canvas.removeEventListener("mousedown", onDashClick);
+        const onDashPointerDown = function(e) {
+          e.preventDefault();
+          triggerJump();
         };
+
+        window.addEventListener("keydown", onDashKeyDown);
+        canvas.addEventListener("pointerdown", onDashPointerDown);
+        extraCleanup = function() {
+          window.removeEventListener("keydown", onDashKeyDown);
+          canvas.removeEventListener("pointerdown", onDashPointerDown);
+        };
+
+        resetDash();
 
         function draw3DSpike(x, y, w, h) {
           const depthX = 10;
@@ -1313,7 +1677,6 @@
           const tipX = x + w / 2;
           const tipY = y - h;
 
-          // Back shaded facet
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(tipX, tipY);
@@ -1323,7 +1686,6 @@
           ctx.fillStyle = "#9f1239";
           ctx.fill();
 
-          // Front bright spike face
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(tipX, tipY);
@@ -1340,7 +1702,6 @@
           const depthX = 11;
           const depthY = -9;
 
-          // Top face
           ctx.beginPath();
           ctx.moveTo(x, y - h);
           ctx.lineTo(x + depthX, y - h + depthY);
@@ -1350,7 +1711,6 @@
           ctx.fillStyle = "#fde047";
           ctx.fill();
 
-          // Right side face
           ctx.beginPath();
           ctx.moveTo(x + w, y - h);
           ctx.lineTo(x + w + depthX, y - h + depthY);
@@ -1360,7 +1720,6 @@
           ctx.fillStyle = "#ca8a04";
           ctx.fill();
 
-          // Front face
           ctx.fillStyle = "#eab308";
           ctx.fillRect(x, y - h, w, h);
           ctx.strokeStyle = "rgba(255,255,255,0.28)";
@@ -1371,7 +1730,6 @@
         function stepDash() {
           frame++;
 
-          // Neon sky backdrop
           const sky = ctx.createLinearGradient(0, 0, 0, groundY);
           sky.addColorStop(0, "#090d1a");
           sky.addColorStop(0.65, "#151c36");
@@ -1379,7 +1737,6 @@
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, W, H);
 
-          // Scrolling 3D background geometric pillars
           const bgScroll = (frame * speed * 0.25) % 140;
           ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
           for (let bx = -bgScroll; bx < W + 140; bx += 140) {
@@ -1387,14 +1744,12 @@
             ctx.fillRect(bx, groundY - ph, 54, ph);
           }
 
-          // 3D perspective ground plane
           const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
           groundGrad.addColorStop(0, "#172554");
           groundGrad.addColorStop(1, "#070b18");
           ctx.fillStyle = groundGrad;
           ctx.fillRect(0, groundY, W, H - groundY);
 
-          // Glowing horizon line
           ctx.save();
           ctx.shadowColor = "#38bdf8";
           ctx.shadowBlur = 10;
@@ -1406,7 +1761,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Perspective grid lines on ground
           const gridScroll = (frame * speed) % 52;
           ctx.strokeStyle = "rgba(125, 211, 252, 0.2)";
           ctx.lineWidth = 1.2;
@@ -1424,35 +1778,35 @@
           });
 
           if (!dead) {
-            vy += 0.68;
+            if (jumpBuffer > 0) jumpBuffer--;
+
+            // Snappy gravity (0.85) so jump arcs stay tight and responsive
+            vy += 0.85;
             py += vy;
+
             if (py >= groundY - cubeSize) {
               py = groundY - cubeSize;
               vy = 0;
               jumping = false;
-              // Snap angle cleanly near multiples of PI/2 when landing
               const snap = Math.round(cubeAngle / (Math.PI / 2)) * (Math.PI / 2);
-              cubeAngle += (snap - cubeAngle) * 0.35;
+              cubeAngle += (snap - cubeAngle) * 0.45;
+
+              if (jumpBuffer > 0) {
+                executeJumpNow();
+              }
             } else {
-              cubeAngle += 0.12;
+              cubeAngle += 0.16;
             }
 
-            speed = Math.min(11.5, speed + 0.0018);
+            speed = Math.min(11.6, speed + 0.0014);
             if (frame % 10 === 0) addPoints(1);
 
-            if (frame % Math.max(54, Math.floor(88 - speed * 2.2)) === 0) {
-              const kind = Math.random() < 0.58 ? "spike" : "block";
-              const w = kind === "spike" ? 32 : 38;
-              const h = kind === "spike" ? 34 : 38;
-              obstacles.push({ kind: kind, x: W + 24, y: groundY, w: w, h: h, passed: false });
-            }
-
-            if (frame % 115 === 0) {
-              orbs.push({ x: W + 24, y: groundY - 78, r: 9 });
+            nextSpawnX -= speed;
+            if (nextSpawnX <= W + 120) {
+              queuePatternAt(Math.max(W + 60, nextSpawnX));
             }
           }
 
-          // Collectible gems/orbs
           for (let o = orbs.length - 1; o >= 0; o--) {
             const orb = orbs[o];
             if (!dead) orb.x -= speed;
@@ -1465,7 +1819,7 @@
             ctx.fill();
             ctx.restore();
 
-            if (!dead && Math.hypot(orb.x - (px + cubeSize / 2), orb.y - (py + cubeSize / 2)) < orb.r + cubeSize * 0.55) {
+            if (!dead && Math.hypot(orb.x - (px + cubeSize / 2), orb.y - (py + cubeSize / 2)) < orb.r + cubeSize * 0.62) {
               playSfx("score");
               addPoints(10);
               orbs.splice(o, 1);
@@ -1474,7 +1828,12 @@
             if (orb.x < -40) orbs.splice(o, 1);
           }
 
-          // 3D obstacles & hitboxes
+          // Forgiving hitboxes: shrink hazard collision bounds inward slightly so grazing edges feels fair
+          const pLeft = px + 8;
+          const pRight = px + cubeSize - 8;
+          const pTop = py + 8;
+          const pBottom = py + cubeSize - 5;
+
           for (let i = obstacles.length - 1; i >= 0; i--) {
             const ob = obstacles[i];
             if (!dead) ob.x -= speed;
@@ -1482,12 +1841,12 @@
             if (ob.kind === "spike") draw3DSpike(ob.x, ob.y, ob.w, ob.h);
             else draw3DBlock(ob.x, ob.y, ob.w, ob.h);
 
-            const hitPadX = 7;
-            const hitPadTop = 6;
-            const hitX = (px + cubeSize - hitPadX) > ob.x && (px + hitPadX) < (ob.x + ob.w);
-            const hitY = (py + cubeSize) > (ob.y - ob.h + hitPadTop);
+            const hzLeft = ob.x + (ob.kind === "spike" ? 7 : 4);
+            const hzRight = ob.x + ob.w - (ob.kind === "spike" ? 7 : 4);
+            const hzTop = ob.y - ob.h + (ob.kind === "spike" ? 10 : 4);
+            const hzBottom = ob.y;
 
-            if (!dead && hitX && hitY) {
+            if (!dead && pRight > hzLeft && pLeft < hzRight && pBottom > hzTop && pTop < hzBottom) {
               dead = true;
               playSfx("hit");
             }
@@ -1496,10 +1855,9 @@
               playSfx("score");
               addPoints(5);
             }
-            if (ob.x < -60) obstacles.splice(i, 1);
+            if (ob.x < -70) obstacles.splice(i, 1);
           }
 
-          // Motion trail behind cube
           if (!dead && frame % 2 === 0) {
             trail.push({ x: px + cubeSize / 2, y: py + cubeSize / 2, size: cubeSize * 0.72, alpha: 0.28 });
           }
@@ -1516,15 +1874,13 @@
             ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
           }
 
-          // Ground shadow under cube
           const heightAboveGround = Math.max(0, (groundY - cubeSize) - py);
-          const shadowScale = Math.max(0.35, 1 - heightAboveGround / 180);
+          const shadowScale = Math.max(0.35, 1 - heightAboveGround / 160);
           ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
           ctx.beginPath();
           ctx.ellipse(px + cubeSize / 2, groundY + 4, (cubeSize * 0.55) * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
           ctx.fill();
 
-          // Rotating 3D-styled player cube
           ctx.save();
           ctx.translate(px + cubeSize / 2, py + cubeSize / 2);
           ctx.rotate(cubeAngle);
@@ -1558,8 +1914,6 @@
         }
 
         stepDash();
-      } else if (game.id === "tube-rush") {
-        runLaneDodger({ bg: "#141024", track: "#382866", player: "#38bdf8", hazard: "#f43f5e", baseSpeed: 6.4 });
       } else if (game.id === "subway-sprint") {
         runLaneDodger({ bg: "#141820", track: "#334155", player: "#ff6a1a", hazard: "#eab308", baseSpeed: 6.0 });
       } else if (game.id === "flappy-wing" || game.id === "color-switcher" || game.id === "devil-level" || game.id === "doodle-bounce" || game.id === "dino-run-3d") {
