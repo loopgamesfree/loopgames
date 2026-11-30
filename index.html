@@ -922,7 +922,200 @@
       }
 
       if (game.id === "slope-ball") {
-        runLaneDodger({ bg: "#0e1714", track: "#1f3b2e", player: "#22c55e", hazard: "#ef4444", baseSpeed: 5.6 });
+        let ballX = W / 2;
+        const ballY = H - 82;
+        let vx = 0;
+        let speed = 6.2;
+        let blocks = [];
+        let ramps = [];
+        let frame = 0;
+        let dead = false;
+        let airZ = 0;
+        let vz = 0;
+
+        function resetSlope() {
+          ballX = W / 2;
+          vx = 0;
+          speed = 6.2;
+          blocks = [];
+          ramps = [];
+          frame = 0;
+          dead = false;
+          airZ = 0;
+          vz = 0;
+          localScore = 0;
+          reportScore(0);
+        }
+
+        const onSlopeKey = function(e) {
+          if (e.key.toLowerCase() === "r") resetSlope();
+        };
+        window.addEventListener("keydown", onSlopeKey);
+        extraCleanup = function() { window.removeEventListener("keydown", onSlopeKey); };
+
+        function stepSlope() {
+          frame++;
+          ctx.fillStyle = "#090d14";
+          ctx.fillRect(0, 0, W, H);
+
+          const topHalfW = 95;
+          const botHalfW = 285;
+          const horizonY = 70;
+
+          ctx.fillStyle = "#131b26";
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - topHalfW, horizonY);
+          ctx.lineTo(W / 2 + topHalfW, horizonY);
+          ctx.lineTo(W / 2 + botHalfW, H);
+          ctx.lineTo(W / 2 - botHalfW, H);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.strokeStyle = "#22c55e";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - topHalfW, horizonY);
+          ctx.lineTo(W / 2 - botHalfW, H);
+          ctx.moveTo(W / 2 + topHalfW, horizonY);
+          ctx.lineTo(W / 2 + botHalfW, H);
+          ctx.stroke();
+
+          const laneOffsets = [-0.5, 0, 0.5];
+          const scrollT = ((frame * speed * 0.0035) % 0.25);
+          ctx.strokeStyle = "rgba(74, 222, 128, 0.22)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < 5; i++) {
+            const t = Math.min(1, i * 0.25 + scrollT);
+            const y = horizonY + (H - horizonY) * (t * t);
+            const halfW = topHalfW + (botHalfW - topHalfW) * (t * t);
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - halfW, y);
+            ctx.lineTo(W / 2 + halfW, y);
+            ctx.stroke();
+          }
+          laneOffsets.forEach(function(offset) {
+            ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+            ctx.beginPath();
+            ctx.moveTo(W / 2 + topHalfW * offset, horizonY);
+            ctx.lineTo(W / 2 + botHalfW * offset, H);
+            ctx.stroke();
+          });
+
+          if (!dead) {
+            if (keys["arrowleft"] || keys["a"]) vx -= 1.05;
+            if (keys["arrowright"] || keys["d"]) vx += 1.05;
+            vx *= 0.85;
+            ballX += vx;
+
+            if (airZ > 0 || vz > 0) {
+              airZ += vz;
+              vz -= 0.65;
+              if (airZ <= 0) {
+                airZ = 0;
+                vz = 0;
+              }
+            }
+
+            const maxOffset = botHalfW - 18;
+            if (Math.abs(ballX - W / 2) > maxOffset) {
+              dead = true;
+              playSfx("hit");
+            }
+
+            speed = Math.min(12.5, speed + 0.0022);
+            if (frame % 8 === 0) addPoints(1);
+
+            if (frame % Math.max(24, Math.floor(48 - speed * 1.6)) === 0) {
+              const lane = Math.floor(Math.random() * 3) - 1;
+              blocks.push({ t: 0, lane: lane, passed: false });
+            }
+            if (frame % 110 === 0) {
+              const rLane = Math.floor(Math.random() * 3) - 1;
+              ramps.push({ t: 0, lane: rLane });
+            }
+          }
+
+          for (let r = ramps.length - 1; r >= 0; r--) {
+            const rp = ramps[r];
+            if (!dead) rp.t += 0.012 * (speed / 6.2);
+            const p = rp.t * rp.t;
+            const y = horizonY + (H - horizonY) * p;
+            const halfW = topHalfW + (botHalfW - topHalfW) * p;
+            const rw = halfW * 0.42;
+            const rh = Math.max(8, 22 * p);
+            const rx = W / 2 + rp.lane * (halfW * 0.52) - rw / 2;
+
+            ctx.fillStyle = "#38bdf8";
+            ctx.fillRect(rx, y - rh / 2, rw, rh);
+
+            if (!dead && rp.t > 0.78 && rp.t < 0.96 && airZ <= 2) {
+              const centerX = rx + rw / 2;
+              if (Math.abs(ballX - centerX) < rw * 0.65 + 14) {
+                vz = 10.5;
+                airZ = 1;
+                playSfx("score");
+                addPoints(10);
+                ramps.splice(r, 1);
+                continue;
+              }
+            }
+            if (rp.t > 1.15) ramps.splice(r, 1);
+          }
+
+          for (let b = blocks.length - 1; b >= 0; b--) {
+            const blk = blocks[b];
+            if (!dead) blk.t += 0.012 * (speed / 6.2);
+            const p = blk.t * blk.t;
+            const y = horizonY + (H - horizonY) * p;
+            const halfW = topHalfW + (botHalfW - topHalfW) * p;
+            const bw = halfW * 0.44;
+            const bh = Math.max(10, 28 * p);
+            const bx = W / 2 + blk.lane * (halfW * 0.52) - bw / 2;
+
+            ctx.fillStyle = "#ef4444";
+            ctx.fillRect(bx, y - bh, bw, bh);
+
+            if (!dead && blk.t > 0.78 && blk.t < 0.95 && airZ < 16) {
+              const bxCenter = bx + bw / 2;
+              if (Math.abs(ballX - bxCenter) < bw * 0.55 + 12) {
+                dead = true;
+                playSfx("hit");
+              }
+            }
+            if (!blk.passed && blk.t > 0.95) {
+              blk.passed = true;
+              addPoints(3);
+            }
+            if (blk.t > 1.15) blocks.splice(b, 1);
+          }
+
+          const radius = 16 + airZ * 0.25;
+          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+          ctx.beginPath();
+          ctx.ellipse(ballX, ballY + 4, radius * 0.95, radius * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#4ade80";
+          ctx.beginPath();
+          ctx.arc(ballX, ballY - airZ, radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (dead) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+            ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 28px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("OFF THE SLOPE", W / 2, H / 2 - 10);
+            ctx.font = "15px sans-serif";
+            ctx.fillStyle = "#cbd5e1";
+            ctx.fillText("Press R or Click Restart to drop again", W / 2, H / 2 + 24);
+          }
+
+          gameLoopId = requestAnimationFrame(stepSlope);
+        }
+
+        stepSlope();
       } else if (game.id === "tube-rush") {
         runLaneDodger({ bg: "#141024", track: "#382866", player: "#38bdf8", hazard: "#f43f5e", baseSpeed: 6.4 });
       } else if (game.id === "subway-sprint") {
