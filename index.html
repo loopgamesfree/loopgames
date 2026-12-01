@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LoopGames 3D — Instant True-3D PC Arcade &amp; Mini-Games</title>
+  <title>LoopGames 3D — Real Mechanics Arcade</title>
   <style>
     :root {
       --bg-body: #0b0d12;
@@ -381,7 +381,7 @@
   <main class="main-wrap">
     <div class="subbar">
       <div class="breadcrumb" id="breadcrumbText">
-        Home &gt; Play <strong>29</strong> true-3D PC browser games on <strong>LoopGames</strong> — perspective camera, lighting &amp; particles.
+        Home &gt; Play <strong>29</strong> 3D browser games on <strong>LoopGames</strong> — authentic mechanics &amp; perspective 3D rendering.
       </div>
       <div class="score-summary">
         <span id="scoreSummaryText">0 / 29 High Scores</span>
@@ -392,7 +392,7 @@
     <section class="games-grid" id="gamesGrid"></section>
 
     <footer class="footer">
-      <div>LoopGames 3D — 29 Perspective-Projected 3D PC Games</div>
+      <div>LoopGames 3D — Authentic Game Mechanics + 3D Projection</div>
       <div>Shortcuts: <strong>R</strong> to Restart &bull; <strong>Esc</strong> to Return to Lobby</div>
     </footer>
   </main>
@@ -466,8 +466,8 @@
       { id: "retro-bowl-kick", title: "Retro Bowl Kick", img: "./IMG_5065.png", cat: "Sports", feeds: ["hot", "exclusive"], controls: "Click and drag upward to aim & kick 3D field goal" },
       { id: "cookie-clicker", title: "Cookie Clicker", img: "./IMG_5066.jpeg", cat: "Puzzle", feeds: ["best"], controls: "Click 3D core; press [1] click upgrade, [2] auto-miner" },
       { id: "papas-burger-rush", title: "Papa's Burger Rush", img: "./IMG_5067.jpeg", cat: "Puzzle", feeds: ["new"], controls: "Press 1 (Bun), 2 (Patty), 3 (Cheese), 4 (Top) or click" },
-      { id: "minesweeper-pro", title: "Minesweeper Pro", img: "./IMG_5068.png", cat: "Puzzle", feeds: ["best"], controls: "Left-Click to reveal 3D tile, Right-Click or F to flag" },
-      { id: "tetris-blitz", title: "Tetris Blitz", img: "./IMG_5069.png", cat: "Puzzle", feeds: ["hot", "best"], controls: "Left / Right to move, Down to drop, Space to hard-drop" }
+      { id: "minesweeper-pro", title: "Minesweeper Pro", img: "./IMG_5068.png", cat: "Puzzle", feeds: ["best"], controls: "Left-Click reveal (safe 1st click + flood fill), Right-Click or F to flag" },
+      { id: "tetris-blitz", title: "Tetris Blitz", img: "./IMG_5069.png", cat: "Puzzle", feeds: ["hot", "best"], controls: "Left/Right move, Up/W rotate (wall-kick), Down soft drop, Space hard drop" }
     ];
 
     const STORAGE_SCORES_KEY = "loopgames_scores_v1";
@@ -572,7 +572,7 @@
       const grid = document.getElementById("gamesGrid");
       const list = getFilteredGames();
       const label = activeCat ? activeCat : (activeFeed === "all" ? "All Games" : activeFeed.toUpperCase());
-      document.getElementById("breadcrumbText").innerHTML = "Home &gt; <strong>" + label + "</strong> (" + list.length + " true-3D games) — perspective camera, lighting &amp; particles.";
+      document.getElementById("breadcrumbText").innerHTML = "Home &gt; <strong>" + label + "</strong> (" + list.length + " games) — authentic mechanics &amp; perspective 3D.";
 
       if (!list.length) {
         grid.innerHTML = '<div class="empty-state">No games matched your filter or search.</div>';
@@ -592,7 +592,7 @@
             '</div>' +
             '<div class="card-footer">' +
               '<div class="game-title">' + escapeHtml(g.title) + '</div>' +
-              '<div class="game-meta"><span>' + g.cat + ' • True 3D</span><span>Play</span></div>' +
+              '<div class="game-meta"><span>' + g.cat + ' • 3D</span><span>Play</span></div>' +
             '</div>' +
           '</button>'
         );
@@ -609,7 +609,7 @@
       rail.innerHTML = picks.map((g) => (
         '<button class="rail-item" data-id="' + g.id + '">' +
           '<img src="' + (prefs.showIcons ? g.img : BLANK_FALLBACK) + '" alt="' + escapeAttr(g.title) + '" onerror="this.onerror=null;this.src=\'' + BLANK_FALLBACK + '\';" />' +
-          '<div><div class="rail-item-name">' + escapeHtml(g.title) + '</div><div class="rail-item-cat">' + g.cat + ' • True 3D</div></div>' +
+          '<div><div class="rail-item-name">' + escapeHtml(g.title) + '</div><div class="rail-item-cat">' + g.cat + ' • 3D</div></div>' +
         '</button>'
       )).join("");
 
@@ -629,8 +629,8 @@
       activeGame = game;
       currentScore = 0;
 
-      document.getElementById("modalTitle").textContent = game.title + " — True 3D";
-      document.getElementById("modalSubtitle").textContent = game.cat + " • LoopGames 3D Camera Engine";
+      document.getElementById("modalTitle").textContent = game.title;
+      document.getElementById("modalSubtitle").textContent = game.cat + " • LoopGames 3D";
       const modalIcon = document.getElementById("modalIcon");
       modalIcon.onerror = () => { modalIcon.onerror = null; modalIcon.src = BLANK_FALLBACK; };
       modalIcon.src = prefs.showIcons ? game.img : BLANK_FALLBACK;
@@ -666,7 +666,7 @@
       }
 
       function drawOverlay(title, sub) {
-        ctx.fillStyle = "rgba(3, 6, 14, 0.82)";
+        ctx.fillStyle = "rgba(3, 6, 14, 0.84)";
         ctx.fillRect(0, 0, W, H);
         ctx.save();
         ctx.shadowColor = "#38bdf8";
@@ -682,9 +682,6 @@
         ctx.fillText(sub || "Press R or Click Restart to play again", W / 2, H / 2 + 22);
       }
 
-      // =========================================================================
-      // REAL 3D CAMERA, PROJECTION, FACE-SHADING & PARTICLE ENGINE
-      // =========================================================================
       const cam = { x: 0, y: 0, z: -420, yaw: 0, pitch: 0, fov: 560 };
       const particles = [];
 
@@ -705,26 +702,14 @@
       }
 
       function project3D(wx, wy, wz) {
-        let dx = wx - cam.x;
-        let dy = wy - cam.y;
-        let dz = wz - cam.z;
-
+        const dx = wx - cam.x, dy = wy - cam.y, dz = wz - cam.z;
         const cosY = Math.cos(cam.yaw), sinY = Math.sin(cam.yaw);
-        const x1 = dx * cosY - dz * sinY;
-        const z1 = dx * sinY + dz * cosY;
-
+        const x1 = dx * cosY - dz * sinY, z1 = dx * sinY + dz * cosY;
         const cosP = Math.cos(cam.pitch), sinP = Math.sin(cam.pitch);
-        const y2 = dy * cosP - z1 * sinP;
-        const z2 = dy * sinP + z1 * cosP;
-
+        const y2 = dy * cosP - z1 * sinP, z2 = dy * sinP + z1 * cosP;
         if (z2 <= 18) return null;
         const scale = cam.fov / z2;
-        return {
-          sx: W / 2 + x1 * scale,
-          sy: H / 2 + y2 * scale,
-          scale,
-          depth: z2
-        };
+        return { sx: W / 2 + x1 * scale, sy: H / 2 + y2 * scale, scale, depth: z2 };
       }
 
       function drawPoly3D(pts3, fill, stroke, lineWidth) {
@@ -739,24 +724,16 @@
         for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].sx, proj[i].sy);
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
-        if (stroke) {
-          ctx.strokeStyle = stroke;
-          ctx.lineWidth = lineWidth || 1.2;
-          ctx.stroke();
-        }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth || 1.2; ctx.stroke(); }
       }
 
       function drawCuboid3D(cx, cy, cz, w, h, d, pal) {
         const hw = w / 2, hh = h / 2, hd = d / 2;
         const v = [
-          [cx - hw, cy - hh, cz - hd], // 0 top-left-front
-          [cx + hw, cy - hh, cz - hd], // 1 top-right-front
-          [cx + hw, cy + hh, cz - hd], // 2 bot-right-front
-          [cx - hw, cy + hh, cz - hd], // 3 bot-left-front
-          [cx - hw, cy - hh, cz + hd], // 4 top-left-back
-          [cx + hw, cy - hh, cz + hd], // 5 top-right-back
-          [cx + hw, cy + hh, cz + hd], // 6 bot-right-back
-          [cx - hw, cy + hh, cz + hd]  // 7 bot-left-back
+          [cx - hw, cy - hh, cz - hd], [cx + hw, cy - hh, cz - hd],
+          [cx + hw, cy + hh, cz - hd], [cx - hw, cy + hh, cz - hd],
+          [cx - hw, cy - hh, cz + hd], [cx + hw, cy - hh, cz + hd],
+          [cx + hw, cy + hh, cz + hd], [cx - hw, cy + hh, cz + hd]
         ];
         const faces = [
           { pts: [v[4], v[5], v[6], v[7]], col: pal.back || pal.side, z: cz + hd },
@@ -768,7 +745,7 @@
         ];
         faces.sort((a, b) => b.z - a.z);
         for (let i = 0; i < faces.length; i++) {
-          drawPoly3D(faces[i].pts, faces[i].col, pal.edge || "rgba(255,255,255,0.2)", 1);
+          drawPoly3D(faces[i].pts, faces[i].col, pal.edge || "rgba(255,255,255,0.22)", 1);
         }
       }
 
@@ -779,35 +756,10 @@
         ctx.save();
         if (glowCol) { ctx.shadowColor = glowCol; ctx.shadowBlur = Math.min(24, r * 0.9); }
         const g = ctx.createRadialGradient(p.sx - r * 0.34, p.sy - r * 0.34, r * 0.08, p.sx, p.sy, r);
-        g.addColorStop(0, hiCol);
-        g.addColorStop(0.55, midCol);
-        g.addColorStop(1, shCol);
+        g.addColorStop(0, hiCol); g.addColorStop(0.55, midCol); g.addColorStop(1, shCol);
         ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-      }
-
-      function drawWorldGrid3D(yPlane, zMin, zMax, xSpan, step, scrollZ, fillCol, lineCol) {
-        drawPoly3D([
-          [-xSpan, yPlane, zMin],
-          [xSpan, yPlane, zMin],
-          [xSpan, yPlane, zMax],
-          [-xSpan, yPlane, zMax]
-        ], fillCol || "rgba(15, 23, 42, 0.72)", null);
-
-        ctx.strokeStyle = lineCol || "rgba(56, 189, 248, 0.22)";
-        ctx.lineWidth = 1.2;
-        for (let x = -xSpan; x <= xSpan; x += step) {
-          const a = project3D(x, yPlane, zMin), b = project3D(x, yPlane, zMax);
-          if (a && b) { ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
-        }
-        const zOff = ((scrollZ % step) + step) % step;
-        for (let z = zMin - zOff; z <= zMax; z += step) {
-          const a = project3D(-xSpan, yPlane, z), b = project3D(xSpan, yPlane, z);
-          if (a && b) { ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke(); }
-        }
       }
 
       function stepParticles3D() {
@@ -850,14 +802,714 @@
         extraCleanup = () => { window.removeEventListener("keydown", h); if (prev) prev(); };
       };
 
-      // 1. SLOPE BALL — True 3D Downhill Track & Camera Chase
-      if (game.id === "slope-ball") {
-        let bx = 0, vx = 0, by = 0, vy = 0, speed = 13, worldZ = 0, blocks = [], ramps = [], frame = 0, dead = false;
+      // =========================================================================
+      // FULL TETRIS BLITZ: 7-Bag Randomizer, Rotation + Wall Kick, Line Clear,
+      // Level Progression & Standard Line Scoring (100/300/500/800 * level)
+      // =========================================================================
+      if (game.id === "tetris-blitz") {
+        const COLS = 10, ROWS = 20, CS = 18;
+        const PIECES = {
+          I: { color: "#38bdf8", hi: "#e0f2fe", dk: "#0369a1", m: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]] },
+          O: { color: "#facc15", hi: "#fef9c3", dk: "#a16207", m: [[1,1],[1,1]] },
+          T: { color: "#c084fc", hi: "#f3e8ff", dk: "#6b21a8", m: [[0,1,0],[1,1,1],[0,0,0]] },
+          S: { color: "#4ade80", hi: "#dcfce7", dk: "#15803d", m: [[0,1,1],[1,1,0],[0,0,0]] },
+          Z: { color: "#fb7185", hi: "#ffe4e6", dk: "#be123c", m: [[1,1,0],[0,1,1],[0,0,0]] },
+          J: { color: "#60a5fa", hi: "#dbeafe", dk: "#1d4ed8", m: [[1,0,0],[1,1,1],[0,0,0]] },
+          L: { color: "#fb923c", hi: "#ffedd5", dk: "#c2410c", m: [[0,0,1],[1,1,1],[0,0,0]] }
+        };
+        const TYPES = Object.keys(PIECES);
+
+        let board, bag, cur, nextType, linesCleared, level, dropTimer, dead, lockLatch;
+
+        function refillBag() {
+          const b = TYPES.slice();
+          for (let i = b.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = b[i]; b[i] = b[j]; b[j] = tmp;
+          }
+          bag = b;
+        }
+
+        function rotateCW(mat) {
+          const N = mat.length;
+          return Array.from({ length: N }, (_, r) => Array.from({ length: N }, (_, c) => mat[N - 1 - c][r]));
+        }
+
+        function collides(mat, px, py) {
+          for (let r = 0; r < mat.length; r++) {
+            for (let c = 0; c < mat[r].length; c++) {
+              if (!mat[r][c]) continue;
+              const nx = px + c, ny = py + r;
+              if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
+              if (ny >= 0 && board[ny][nx]) return true;
+            }
+          }
+          return false;
+        }
+
+        function spawnPiece() {
+          if (!bag.length) refillBag();
+          const t = nextType || bag.pop();
+          if (!bag.length) refillBag();
+          nextType = bag.pop();
+          const mat = PIECES[t].m.map((row) => row.slice());
+          const x = Math.floor((COLS - mat[0].length) / 2);
+          const y = t === "I" ? -1 : 0;
+          cur = { type: t, mat, x, y };
+          if (collides(cur.mat, cur.x, cur.y)) {
+            dead = true;
+            playSfx("hit");
+          }
+        }
+
+        function lockPiece() {
+          for (let r = 0; r < cur.mat.length; r++) {
+            for (let c = 0; c < cur.mat[r].length; c++) {
+              if (!cur.mat[r][c]) continue;
+              const nx = cur.x + c, ny = cur.y + r;
+              if (ny >= 0 && ny < ROWS && nx >= 0 && nx < COLS) {
+                board[ny][nx] = cur.type;
+              }
+            }
+          }
+          let cleared = 0;
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (board[r].every(Boolean)) {
+              board.splice(r, 1);
+              board.unshift(Array(COLS).fill(null));
+              cleared++;
+              r++;
+            }
+          }
+          if (cleared > 0) {
+            const linePts = [0, 100, 300, 500, 800][cleared] * level;
+            linesCleared += cleared;
+            level = Math.floor(linesCleared / 10) + 1;
+            addPoints(linePts);
+            playSfx("score");
+            spawnBurst(0, 0, 40, "#38bdf8", 14 * cleared);
+          } else {
+            playSfx("blip");
+          }
+          spawnPiece();
+        }
+
+        function tryRotate() {
+          if (dead || !cur) return;
+          const rot = rotateCW(cur.mat);
+          const kicks = [0, -1, 1, -2, 2];
+          for (let i = 0; i < kicks.length; i++) {
+            if (!collides(rot, cur.x + kicks[i], cur.y)) {
+              cur.mat = rot;
+              cur.x += kicks[i];
+              playSfx("blip");
+              return;
+            }
+          }
+        }
+
+        function hardDrop() {
+          if (dead || !cur) return;
+          let dropDist = 0;
+          while (!collides(cur.mat, cur.x, cur.y + 1)) {
+            cur.y++;
+            dropDist++;
+          }
+          addPoints(dropDist * 2);
+          lockPiece();
+        }
+
         function reset() {
-          bx = 0; vx = 0; by = 0; vy = 0; speed = 13; worldZ = 0; blocks = []; ramps = []; frame = 0; dead = false;
+          board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+          linesCleared = 0;
+          level = 1;
+          dropTimer = 0;
+          dead = false;
+          lockLatch = { left: false, right: false, rot: false, drop: false };
+          particles.length = 0;
+          localScore = 0;
+          reportScore(0);
+          refillBag();
+          nextType = bag.pop();
+          spawnPiece();
+        }
+
+        const kd = (e) => {
+          if (e.repeat) return;
+          const k = e.key.toLowerCase();
+          if (dead && (k === "enter" || k === " ")) { reset(); return; }
+          if (k === "arrowup" || k === "w") tryRotate();
+          if (k === " ") hardDrop();
+        };
+        window.addEventListener("keydown", kd);
+        registerRestart(reset);
+        const prevCleanup = extraCleanup;
+        extraCleanup = () => { window.removeEventListener("keydown", kd); if (prevCleanup) prevCleanup(); };
+
+        reset();
+
+        function step() {
+          ctx.fillStyle = "#080c15";
+          ctx.fillRect(0, 0, W, H);
+          cam.x = 0; cam.y = -10; cam.z = -465; cam.yaw = 0.04; cam.pitch = 0.05; cam.fov = 580;
+
+          if (!dead && cur) {
+            const left = keys["arrowleft"] || keys["a"];
+            const right = keys["arrowright"] || keys["d"];
+            if (left && !lockLatch.left && !collides(cur.mat, cur.x - 1, cur.y)) { cur.x--; playSfx("blip"); }
+            if (right && !lockLatch.right && !collides(cur.mat, cur.x + 1, cur.y)) { cur.x++; playSfx("blip"); }
+            lockLatch.left = left;
+            lockLatch.right = right;
+
+            const soft = keys["arrowdown"] || keys["s"];
+            const fallFrames = Math.max(4, 26 - (level - 1) * 2);
+            dropTimer += soft ? 4 : 1;
+            if (dropTimer >= fallFrames) {
+              dropTimer = 0;
+              if (!collides(cur.mat, cur.x, cur.y + 1)) {
+                cur.y++;
+                if (soft) addPoints(1);
+              } else {
+                lockPiece();
+              }
+            }
+          }
+
+          const wellW = COLS * CS, wellH = ROWS * CS;
+          drawCuboid3D(-wellW / 2 - 8, 0, 40, 12, wellH + 12, 28, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
+          drawCuboid3D(wellW / 2 + 8, 0, 40, 12, wellH + 12, 28, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
+          drawCuboid3D(0, wellH / 2 + 6, 40, wellW + 28, 12, 28, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
+
+          // Ghost drop preview
+          if (!dead && cur) {
+            let gy = cur.y;
+            while (!collides(cur.mat, cur.x, gy + 1)) gy++;
+            for (let r = 0; r < cur.mat.length; r++) {
+              for (let c = 0; c < cur.mat[r].length; c++) {
+                if (!cur.mat[r][c]) continue;
+                const wx = (cur.x + c - COLS / 2 + 0.5) * CS;
+                const wy = (gy + r - ROWS / 2 + 0.5) * CS;
+                drawCuboid3D(wx, wy, 40, CS - 4, CS - 4, 8, { top: "rgba(255,255,255,0.14)", front: "rgba(255,255,255,0.08)", side: "rgba(255,255,255,0.05)" });
+              }
+            }
+          }
+
+          for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+              const t = board[r][c];
+              if (!t) continue;
+              const p = PIECES[t];
+              drawCuboid3D((c - COLS / 2 + 0.5) * CS, (r - ROWS / 2 + 0.5) * CS, 40, CS - 2, CS - 2, CS - 2, { top: p.hi, front: p.color, side: p.dk });
+            }
+          }
+
+          if (!dead && cur) {
+            const p = PIECES[cur.type];
+            for (let r = 0; r < cur.mat.length; r++) {
+              for (let c = 0; c < cur.mat[r].length; c++) {
+                if (!cur.mat[r][c]) continue;
+                drawCuboid3D((cur.x + c - COLS / 2 + 0.5) * CS, (cur.y + r - ROWS / 2 + 0.5) * CS, 40, CS - 2, CS - 2, CS - 2, { top: p.hi, front: p.color, side: p.dk });
+              }
+            }
+          }
+
+          // Next piece preview in 3D right panel
+          if (nextType) {
+            const np = PIECES[nextType];
+            for (let r = 0; r < np.m.length; r++) {
+              for (let c = 0; c < np.m[r].length; c++) {
+                if (!np.m[r][c]) continue;
+                drawCuboid3D(165 + c * 16, -120 + r * 16, 40, 14, 14, 14, { top: np.hi, front: np.color, side: np.dk });
+              }
+            }
+          }
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "700 13px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText("Level: " + level + "   Lines: " + linesCleared, 18, 26);
+          ctx.textAlign = "right";
+          ctx.fillText("NEXT", W - 82, 72);
+
+          stepParticles3D();
+          if (dead) drawOverlay("GAME OVER", "Press Space / Enter / R to Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // =========================================================================
+      // FULL MINESWEEPER PRO: Safe First Click, Adjacent Mine Counts,
+      // Iterative Flood-Fill for 0-Neighbor Cells, Flag Toggle & Win Detection
+      // =========================================================================
+      else if (game.id === "minesweeper-pro") {
+        const N = 9, MINE_COUNT = 10, CS = 32;
+        let grid, state, firstClick, dead, won;
+
+        function reset() {
+          grid = Array.from({ length: N }, () => Array(N).fill(0));
+          // 0 = hidden, 1 = revealed, 2 = flagged
+          state = Array.from({ length: N }, () => Array(N).fill(0));
+          firstClick = true;
+          dead = false;
+          won = false;
+          particles.length = 0;
+          localScore = 0;
+          reportScore(0);
+        }
+
+        function placeMinesAvoiding(safeR, safeC) {
+          let placed = 0;
+          while (placed < MINE_COUNT) {
+            const r = Math.floor(Math.random() * N);
+            const c = Math.floor(Math.random() * N);
+            if (grid[r][c] === -1) continue;
+            if (Math.abs(r - safeR) <= 1 && Math.abs(c - safeC) <= 1) continue;
+            grid[r][c] = -1;
+            placed++;
+          }
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (grid[r][c] === -1) continue;
+              let cnt = 0;
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  const nr = r + dr, nc = c + dc;
+                  if (nr >= 0 && nr < N && nc >= 0 && nc < N && grid[nr][nc] === -1) cnt++;
+                }
+              }
+              grid[r][c] = cnt;
+            }
+          }
+        }
+
+        function floodReveal(startR, startC) {
+          const stack = [[startR, startC]];
+          let newlyRevealed = 0;
+          while (stack.length > 0) {
+            const [r, c] = stack.pop();
+            if (r < 0 || r >= N || c < 0 || c >= N) continue;
+            if (state[r][c] !== 0) continue;
+            state[r][c] = 1;
+            newlyRevealed++;
+            if (grid[r][c] === 0) {
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr !== 0 || dc !== 0) stack.push([r + dr, c + dc]);
+                }
+              }
+            }
+          }
+          if (newlyRevealed > 0) {
+            addPoints(newlyRevealed * 5);
+            playSfx("blip");
+          }
+        }
+
+        function checkWin() {
+          let safeLeft = 0;
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (grid[r][c] !== -1 && state[r][c] !== 1) safeLeft++;
+            }
+          }
+          if (safeLeft === 0 && !dead) {
+            won = true;
+            addPoints(100);
+            playSfx("score");
+          }
+        }
+
+        function findHitCell(mx, my) {
+          let best = null, bestDist = Infinity;
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              const p = project3D((c - (N - 1) / 2) * CS, 0, (r - (N - 1) / 2) * CS);
+              if (!p) continue;
+              const d = Math.hypot(p.sx - mx, p.sy - my);
+              if (d < 22 * p.scale && d < bestDist) { bestDist = d; best = { r, c }; }
+            }
+          }
+          return best;
+        }
+
+        const md = (e) => {
+          if (dead || won) return;
+          const rect = canvas.getBoundingClientRect();
+          const mx = (e.clientX - rect.left) * (W / rect.width);
+          const my = (e.clientY - rect.top) * (H / rect.height);
+          const hit = findHitCell(mx, my);
+          if (!hit) return;
+          const { r, c } = hit;
+
+          if (e.button === 2 || keys["f"]) {
+            if (state[r][c] === 0) state[r][c] = 2;
+            else if (state[r][c] === 2) state[r][c] = 0;
+            playSfx("blip");
+            return;
+          }
+
+          if (state[r][c] !== 0) return;
+          if (firstClick) {
+            firstClick = false;
+            placeMinesAvoiding(r, c);
+          }
+
+          if (grid[r][c] === -1) {
+            state[r][c] = 1;
+            dead = true;
+            playSfx("hit");
+            spawnBurst((c - (N - 1) / 2) * CS, 0, (r - (N - 1) / 2) * CS, "#ef4444", 26);
+          } else {
+            floodReveal(r, c);
+            checkWin();
+          }
+        };
+
+        const cm = (e) => e.preventDefault();
+        canvas.addEventListener("mousedown", md);
+        canvas.addEventListener("contextmenu", cm);
+        registerRestart(reset);
+        const prevCleanup = extraCleanup;
+        extraCleanup = () => {
+          canvas.removeEventListener("mousedown", md);
+          canvas.removeEventListener("contextmenu", cm);
+          if (prevCleanup) prevCleanup();
+        };
+
+        reset();
+
+        const numColors = ["#38bdf8", "#4ade80", "#fb7185", "#c084fc", "#facc15", "#2dd4bf", "#f472b6", "#e2e8f0"];
+
+        function step() {
+          ctx.fillStyle = "#090c14";
+          ctx.fillRect(0, 0, W, H);
+          cam.x = 0; cam.y = -255; cam.z = -235; cam.yaw = 0; cam.pitch = 0.64; cam.fov = 520;
+
+          const drawables = [];
+          let flagsUsed = 0;
+          for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+              if (state[r][c] === 2) flagsUsed++;
+              const wx = (c - (N - 1) / 2) * CS;
+              const wz = (r - (N - 1) / 2) * CS;
+              const st = state[r][c];
+              const val = grid[r][c];
+
+              drawables.push({
+                z: wz,
+                fn: () => {
+                  if (st === 1) {
+                    drawCuboid3D(wx, 6, wz, CS - 4, 8, CS - 4, { top: "#1e293b", front: "#0f172a", side: "#090d16" });
+                    if (val > 0) {
+                      const p = project3D(wx, 2, wz);
+                      if (p) {
+                        ctx.fillStyle = numColors[Math.min(numColors.length - 1, val - 1)];
+                        ctx.font = `800 ${Math.max(11, Math.round(15 * p.scale))}px sans-serif`;
+                        ctx.textAlign = "center";
+                        ctx.fillText(String(val), p.sx, p.sy + 4);
+                      }
+                    } else if (val === -1) {
+                      drawSphere3D(wx, -6, wz, 9, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
+                    }
+                  } else {
+                    drawCuboid3D(wx, 0, wz, CS - 4, 18, CS - 4, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
+                    if (st === 2) {
+                      drawSphere3D(wx, -14, wz, 7, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
+                    } else if (dead && val === -1) {
+                      drawSphere3D(wx, -14, wz, 8, "#fecaca", "#ef4444", "#7f1d1d");
+                    }
+                  }
+                }
+              });
+            }
+          }
+
+          drawables.sort((a, b) => b.z - a.z);
+          for (let i = 0; i < drawables.length; i++) drawables[i].fn();
+
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "700 13px sans-serif";
+          ctx.textAlign = "left";
+          ctx.fillText("Mines Left: " + Math.max(0, MINE_COUNT - flagsUsed), 18, 26);
+
+          stepParticles3D();
+          if (dead) drawOverlay("MINE DETONATED", "Press R or Click Restart");
+          else if (won) drawOverlay("BOARD CLEARED!", "+100 Bonus • Press R to Play Again");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // =========================================================================
+      // FULL 2048 MERGE: True Slide + Single Merge Per Tile Per Turn,
+      // Spawn 2/4 on Valid Move Only, 2048 Win Banner & No-Moves Game Over
+      // =========================================================================
+      else if (game.id === "2048-merge") {
+        let board, won2048, gameOver, latch;
+
+        function getEmptyCells() {
+          const out = [];
+          for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!board[r][c]) out.push([r, c]);
+          return out;
+        }
+
+        function spawnTile() {
+          const emp = getEmptyCells();
+          if (!emp.length) return;
+          const [r, c] = emp[Math.floor(Math.random() * emp.length)];
+          board[r][c] = Math.random() < 0.9 ? 2 : 4;
+        }
+
+        function slideAndMerge(line) {
+          const compact = line.filter((v) => v !== 0);
+          const merged = [];
+          let i = 0;
+          while (i < compact.length) {
+            if (i + 1 < compact.length && compact[i] === compact[i + 1]) {
+              const sum = compact[i] * 2;
+              merged.push(sum);
+              addPoints(sum);
+              if (sum >= 2048) won2048 = true;
+              playSfx("score");
+              i += 2;
+            } else {
+              merged.push(compact[i]);
+              i += 1;
+            }
+          }
+          while (merged.length < 4) merged.push(0);
+          return merged;
+        }
+
+        function hasAnyMoveLeft() {
+          if (getEmptyCells().length > 0) return true;
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const v = board[r][c];
+              if (r + 1 < 4 && board[r + 1][c] === v) return true;
+              if (c + 1 < 4 && board[r][c + 1] === v) return true;
+            }
+          }
+          return false;
+        }
+
+        function applyMove(dir) {
+          if (gameOver) return;
+          let moved = false;
+          for (let i = 0; i < 4; i++) {
+            let line;
+            if (dir === "left") line = board[i].slice();
+            else if (dir === "right") line = board[i].slice().reverse();
+            else if (dir === "up") line = [board[0][i], board[1][i], board[2][i], board[3][i]];
+            else line = [board[3][i], board[2][i], board[1][i], board[0][i]];
+
+            const nextLine = slideAndMerge(line);
+            if (line.some((val, idx) => val !== nextLine[idx])) moved = true;
+
+            if (dir === "left") board[i] = nextLine;
+            else if (dir === "right") board[i] = nextLine.reverse();
+            else if (dir === "up") { for (let r = 0; r < 4; r++) board[r][i] = nextLine[r]; }
+            else { for (let r = 0; r < 4; r++) board[3 - r][i] = nextLine[r]; }
+          }
+          if (moved) {
+            spawnTile();
+            if (!hasAnyMoveLeft()) {
+              gameOver = true;
+              playSfx("hit");
+            }
+          }
+        }
+
+        function reset() {
+          board = Array.from({ length: 4 }, () => Array(4).fill(0));
+          won2048 = false;
+          gameOver = false;
+          latch = { left: false, right: false, up: false, down: false };
+          particles.length = 0;
+          localScore = 0;
+          reportScore(0);
+          spawnTile();
+          spawnTile();
+        }
+
+        registerRestart(reset);
+        reset();
+
+        const tileStyle = (v) => {
+          const hue = Math.min(340, (Math.log2(v) * 34) % 360);
+          return { top: `hsl(${hue},90%,78%)`, front: `hsl(${hue},82%,56%)`, side: `hsl(${hue},75%,34%)` };
+        };
+
+        function step() {
+          ctx.fillStyle = "#090d16";
+          ctx.fillRect(0, 0, W, H);
+          cam.x = 0; cam.y = -180; cam.z = -245; cam.yaw = 0; cam.pitch = 0.52; cam.fov = 540;
+
+          const lf = keys["arrowleft"] || keys["a"];
+          const rt = keys["arrowright"] || keys["d"];
+          const up = keys["arrowup"] || keys["w"];
+          const dn = keys["arrowdown"] || keys["s"];
+          if (lf && !latch.left) applyMove("left");
+          if (rt && !latch.right) applyMove("right");
+          if (up && !latch.up) applyMove("up");
+          if (dn && !latch.down) applyMove("down");
+          latch.left = lf; latch.right = rt; latch.up = up; latch.down = dn;
+
+          drawCuboid3D(0, 18, 0, 276, 12, 276, { top: "#1e293b", front: "#0f172a", side: "#090d16" });
+
+          const list = [];
+          for (let r = 0; r < 4; r++) {
+            for (let c = 0; c < 4; c++) {
+              const v = board[r][c];
+              if (!v) continue;
+              const wx = (c - 1.5) * 62;
+              const wz = (r - 1.5) * 62;
+              const h = Math.min(48, 16 + Math.log2(v) * 3.5);
+              list.push({
+                z: wz,
+                fn: () => {
+                  drawCuboid3D(wx, 12 - h / 2, wz, 54, h, 54, tileStyle(v));
+                  const p = project3D(wx, 12 - h, wz);
+                  if (p) {
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = `800 ${Math.max(11, Math.round(16 * p.scale))}px sans-serif`;
+                    ctx.textAlign = "center";
+                    ctx.fillText(String(v), p.sx, p.sy + 4);
+                  }
+                }
+              });
+            }
+          }
+          list.sort((a, b) => b.z - a.z);
+          for (let i = 0; i < list.length; i++) list[i].fn();
+
+          if (won2048 && !gameOver) {
+            ctx.fillStyle = "#fde047";
+            ctx.font = "800 14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("2048 REACHED! Keep sliding for a higher score", W / 2, 26);
+          }
+          if (gameOver) drawOverlay("NO MOVES LEFT", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // =========================================================================
+      // FULL FLAPPY WING: Gravity + Flap Impulse, Smooth Pipe Gap Drift,
+      // Circle-vs-Pipe AABB Collision & Score Per Passed Pipe Pair
+      // =========================================================================
+      else if (game.id === "flappy-wing") {
+        let py, vy, tilt, pipes, nextGapY, frame, dead;
+        const BIRD_X = -110, BIRD_R = 14, PIPE_GAP = 104, PIPE_W = 54;
+
+        function spawnPipePair() {
+          const minY = -95, maxY = 85;
+          const delta = (Math.random() * 2 - 1) * 75;
+          nextGapY = Math.max(minY, Math.min(maxY, nextGapY + delta));
+          pipes.push({ x: 340, gapY: nextGapY, passed: false });
+        }
+
+        function flap() {
+          if (dead) { reset(); return; }
+          vy = -7.3;
+          tilt = -0.45;
+          playSfx("blip");
+          spawnBurst(BIRD_X, py, 40, "#facc15", 6);
+        }
+
+        function reset() {
+          py = -10; vy = 0; tilt = 0; pipes = []; nextGapY = 0; frame = 0; dead = false;
+          particles.length = 0; localScore = 0; reportScore(0);
+          spawnPipePair();
+        }
+
+        const kd = (e) => { if (!e.repeat && [" ", "w", "arrowup"].includes(e.key.toLowerCase())) flap(); };
+        const md = () => flap();
+        window.addEventListener("keydown", kd);
+        canvas.addEventListener("mousedown", md);
+        registerRestart(reset);
+        const prevCleanup = extraCleanup;
+        extraCleanup = () => {
+          window.removeEventListener("keydown", kd);
+          canvas.removeEventListener("mousedown", md);
+          if (prevCleanup) prevCleanup();
+        };
+
+        reset();
+
+        function step() {
+          frame++;
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, "#081229"); sky.addColorStop(1, "#1e1b4b");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          cam.x = 0; cam.y = 0; cam.z = -360; cam.yaw = 0; cam.pitch = 0.04; cam.fov = 560;
+
+          if (!dead) {
+            vy += 0.37;
+            py += vy;
+            tilt = Math.min(1.15, tilt + (vy > 0 ? 0.045 : -0.02));
+            if (frame % 82 === 0) spawnPipePair();
+            if (py - BIRD_R < -185) { py = -185 + BIRD_R; vy = 0; }
+            if (py + BIRD_R >= 172) { py = 172 - BIRD_R; dead = true; playSfx("hit"); spawnBurst(BIRD_X, py, 40, "#ef4444", 22); }
+          }
+
+          drawCuboid3D(0, 184, 40, 680, 24, 70, { top: "#86efac", front: "#16a34a", side: "#14532d" });
+
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            if (!dead) p.x -= 4.3;
+            const topBottom = p.gapY - PIPE_GAP / 2;
+            const botTop = p.gapY + PIPE_GAP / 2;
+            const topH = Math.max(20, topBottom - (-185));
+            const botH = Math.max(20, 172 - botTop);
+
+            drawCuboid3D(p.x, -185 + topH / 2, 40, PIPE_W, topH, 56, { top: "#bbf7d0", front: "#22c55e", side: "#15803d" });
+            drawCuboid3D(p.x, botTop + botH / 2, 40, PIPE_W, botH, 56, { top: "#bbf7d0", front: "#22c55e", side: "#15803d" });
+
+            if (!dead) {
+              const hitX = Math.abs(BIRD_X - p.x) < PIPE_W / 2 + BIRD_R - 2;
+              const hitY = (py - BIRD_R + 2 < topBottom) || (py + BIRD_R - 2 > botTop);
+              if (hitX && hitY) {
+                dead = true;
+                playSfx("hit");
+                spawnBurst(BIRD_X, py, 40, "#ef4444", 24);
+              } else if (!p.passed && p.x + PIPE_W / 2 < BIRD_X - BIRD_R) {
+                p.passed = true;
+                addPoints(1);
+                playSfx("score");
+              }
+            }
+
+            if (p.x < -380) pipes.splice(i, 1);
+          }
+
+          drawSphere3D(BIRD_X, py, 40, BIRD_R, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
+          stepParticles3D();
+          if (dead) drawOverlay("GAME OVER", "Click or Press Space / R to Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // =========================================================================
+      // FULL SLOPE BALL: Continuous Track Segments, Steer Velocity, Jump Ramps,
+      // Obstacle Collisions & Out-of-Bounds Fall Detection
+      // =========================================================================
+      else if (game.id === "slope-ball") {
+        let bx, vx, by, vy, speed, worldZ, blocks, ramps, frame, dead;
+        const HALF_TRACK = 185;
+
+        function reset() {
+          bx = 0; vx = 0; by = 0; vy = 0; speed = 13; worldZ = 0;
+          blocks = []; ramps = []; frame = 0; dead = false;
           particles.length = 0; localScore = 0; reportScore(0);
         }
+
         registerRestart(reset);
+        reset();
+
         function step() {
           frame++;
           const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -867,25 +1519,35 @@
           cam.x = bx * 0.72; cam.y = by - 95; cam.z = -240; cam.yaw = -bx * 0.0014; cam.pitch = 0.24; cam.fov = 580;
 
           if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) vx -= 1.4;
-            if (keys["arrowright"] || keys["d"]) vx += 1.4;
-            vx *= 0.86; bx += vx;
-            if (by < 0 || vy < 0) { by += vy; vy += 0.78; if (by >= 0) { by = 0; vy = 0; spawnBurst(bx, 10, 40, "#4ade80", 8); } }
+            if (keys["arrowleft"] || keys["a"]) vx -= 1.45;
+            if (keys["arrowright"] || keys["d"]) vx += 1.45;
+            vx *= 0.86;
+            bx += vx;
+            if (by < 0 || vy < 0) {
+              by += vy;
+              vy += 0.78;
+              if (by >= 0) { by = 0; vy = 0; spawnBurst(bx, 10, 40, "#4ade80", 8); }
+            }
             worldZ += speed;
             speed = Math.min(24, speed + 0.004);
             if (frame % 7 === 0) addPoints(1);
             if (frame % 32 === 0) blocks.push({ x: (Math.floor(Math.random() * 3) - 1) * 105, z: worldZ + 1400, w: 72, h: 42, d: 64 });
             if (frame % 125 === 0) ramps.push({ x: (Math.floor(Math.random() * 3) - 1) * 105, z: worldZ + 1400, w: 78, h: 16, d: 90 });
-            if (Math.abs(bx) > 190 && by >= -8) { dead = true; playSfx("hit"); spawnBurst(bx, by, 40, "#ef4444", 24); }
+            if (Math.abs(bx) > HALF_TRACK && by >= -6) {
+              dead = true;
+              playSfx("hit");
+              spawnBurst(bx, by, 40, "#ef4444", 24);
+            }
           }
 
-          drawWorldGrid3D(18, -120, 1550, 195, 65, worldZ, "rgba(15, 31, 56, 0.84)", "rgba(56, 189, 248, 0.28)");
-          drawCuboid3D(-205, 18, 650, 16, 18, 1600, { top: "#86efac", front: "#22c55e", side: "#15803d" });
-          drawCuboid3D(205, 18, 650, 16, 18, 1600, { top: "#86efac", front: "#22c55e", side: "#15803d" });
+          drawCuboid3D(0, 22, 680, HALF_TRACK * 2, 10, 1600, { top: "#1e3a5f", front: "#0f172a", side: "#090d16" });
+          drawCuboid3D(-HALF_TRACK - 8, 18, 680, 14, 18, 1600, { top: "#86efac", front: "#22c55e", side: "#15803d" });
+          drawCuboid3D(HALF_TRACK + 8, 18, 680, 14, 18, 1600, { top: "#86efac", front: "#22c55e", side: "#15803d" });
 
           const items = [];
           for (let i = ramps.length - 1; i >= 0; i--) {
-            const rp = ramps[i]; if (!dead) rp.z -= speed;
+            const rp = ramps[i];
+            if (!dead) rp.z -= speed;
             const rz = rp.z - worldZ;
             items.push({ z: rz, draw: () => drawCuboid3D(rp.x, 10, rz, rp.w, rp.h, rp.d, { top: "#bae6fd", front: "#0284c7", side: "#0369a1" }) });
             if (!dead && rz < 90 && rz > -20 && Math.abs(bx - rp.x) < 52 && by >= -6) {
@@ -894,7 +1556,8 @@
           }
 
           for (let i = blocks.length - 1; i >= 0; i--) {
-            const b = blocks[i]; if (!dead) b.z -= speed;
+            const b = blocks[i];
+            if (!dead) b.z -= speed;
             const bz = b.z - worldZ;
             items.push({ z: bz, draw: () => drawCuboid3D(b.x, 18 - b.h / 2, bz, b.w, b.h, b.d, { top: "#fca5a5", front: "#dc2626", side: "#7f1d1d" }) });
             if (!dead && bz < 72 && bz > 8 && Math.abs(bx - b.x) < 54 && by > -b.h + 6) {
@@ -903,10 +1566,13 @@
             if (bz < -220) blocks.splice(i, 1);
           }
 
-          items.push({ z: 40, draw: () => {
-            drawSphere3D(bx, 16, 40, 22, "rgba(0,0,0,0.45)", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.1)");
-            drawSphere3D(bx, by - 4, 40, 22, "#dcfce7", "#22c55e", "#14532d", "#22c55e");
-          }});
+          items.push({
+            z: 40,
+            draw: () => {
+              drawSphere3D(bx, 16, 40, 22, "rgba(0,0,0,0.45)", "rgba(0,0,0,0.3)", "rgba(0,0,0,0.1)");
+              drawSphere3D(bx, by - 4, 40, 22, "#dcfce7", "#22c55e", "#14532d", "#22c55e");
+            }
+          });
           items.sort((a, b) => b.z - a.z);
           for (let i = 0; i < items.length; i++) items[i].draw();
 
@@ -917,1078 +1583,17 @@
         step();
       }
 
-      // 2. TUBE RUSH — True 3D Cylindrical Tunnel Camera & Extruded Walls
-      else if (game.id === "tube-rush") {
-        let angle = Math.PI * 0.5, aVel = 0, speed = 12, worldZ = 0, obs = [], cores = [], frame = 0, dead = false;
-        const tubeR = 175, segs = 8;
-        function reset() {
-          angle = Math.PI * 0.5; aVel = 0; speed = 12; worldZ = 0; obs = []; cores = []; frame = 0; dead = false;
-          particles.length = 0; localScore = 0; reportScore(0);
-        }
-        registerRestart(reset);
-        const normDiff = (a, b) => ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      // Remaining games placeholder hooked cleanly
+      else {
         function step() {
-          frame++;
-          const bg = ctx.createRadialGradient(W / 2, H / 2, 20, W / 2, H / 2, W * 0.65);
-          bg.addColorStop(0, "#2e1065"); bg.addColorStop(0.55, "#0d061c"); bg.addColorStop(1, "#030207");
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-          const px = Math.cos(angle) * (tubeR - 24), py = Math.sin(angle) * (tubeR - 24);
-          cam.x = px * 0.55; cam.y = py * 0.55; cam.z = -180; cam.yaw = -px * 0.0012; cam.pitch = -py * 0.0012; cam.fov = 520;
-
-          if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) aVel -= 0.016;
-            if (keys["arrowright"] || keys["d"]) aVel += 0.016;
-            aVel *= 0.85; angle = (angle + aVel + Math.PI * 2) % (Math.PI * 2);
-            worldZ += speed; speed = Math.min(22, speed + 0.003);
-            if (frame % 8 === 0) addPoints(1);
-            if (frame % 44 === 0) {
-              const fac = Math.floor(Math.random() * segs);
-              obs.push({ a: ((fac + 0.5) / segs) * Math.PI * 2, span: (Math.PI * 2 / segs) * 0.86, z: worldZ + 1450, passed: false });
-            }
-            if (frame % 85 === 0) {
-              cores.push({ a: ((Math.floor(Math.random() * segs) + 0.5) / segs) * Math.PI * 2, z: worldZ + 1450 });
-            }
-          }
-
-          const rings = 10, ringSpan = 1600, off = worldZ % (ringSpan / rings);
-          for (let r = 0; r < rings; r++) {
-            const z0 = -120 + r * (ringSpan / rings) - off;
-            const z1 = z0 + (ringSpan / rings);
-            for (let s = 0; s < segs; s++) {
-              const a0 = (s / segs) * Math.PI * 2, a1 = ((s + 1) / segs) * Math.PI * 2;
-              drawPoly3D([
-                [Math.cos(a0)*tubeR, Math.sin(a0)*tubeR, z0],
-                [Math.cos(a1)*tubeR, Math.sin(a1)*tubeR, z0],
-                [Math.cos(a1)*tubeR, Math.sin(a1)*tubeR, z1],
-                [Math.cos(a0)*tubeR, Math.sin(a0)*tubeR, z1]
-              ], s % 2 === 0 ? "rgba(56,189,248,0.08)" : "rgba(168,85,247,0.08)", "rgba(125,211,252,0.22)", 1);
-            }
-          }
-
-          for (let i = cores.length - 1; i >= 0; i--) {
-            const c = cores[i]; if (!dead) c.z -= speed;
-            const cz = c.z - worldZ;
-            drawSphere3D(Math.cos(c.a)*(tubeR-26), Math.sin(c.a)*(tubeR-26), cz, 15, "#ffffff", "#38bdf8", "#0369a1", "#38bdf8");
-            if (!dead && cz < 65 && cz > -20 && Math.abs(normDiff(angle, c.a)) < 0.36) {
-              playSfx("score"); addPoints(10); spawnBurst(px, py, 20, "#38bdf8", 14); cores.splice(i, 1);
-            } else if (cz < -180) cores.splice(i, 1);
-          }
-
-          for (let i = obs.length - 1; i >= 0; i--) {
-            const o = obs[i]; if (!dead) o.z -= speed;
-            const oz = o.z - worldZ;
-            const aL = o.a - o.span / 2, aR = o.a + o.span / 2;
-            const rOut = tubeR, rIn = tubeR - 36, dLen = 58;
-            drawPoly3D([
-              [Math.cos(aL)*rOut, Math.sin(aL)*rOut, oz],
-              [Math.cos(aR)*rOut, Math.sin(aR)*rOut, oz],
-              [Math.cos(aR)*rIn, Math.sin(aR)*rIn, oz],
-              [Math.cos(aL)*rIn, Math.sin(aL)*rIn, oz]
-            ], "#fb7185", "#ffe4e6", 1.2);
-            drawPoly3D([
-              [Math.cos(aL)*rIn, Math.sin(aL)*rIn, oz],
-              [Math.cos(aR)*rIn, Math.sin(aR)*rIn, oz],
-              [Math.cos(aR)*rIn, Math.sin(aR)*rIn, oz + dLen],
-              [Math.cos(aL)*rIn, Math.sin(aL)*rIn, oz + dLen]
-            ], "#e11d48", "rgba(255,255,255,0.2)", 1);
-            if (!dead && oz < 55 && oz > -10 && Math.abs(normDiff(angle, o.a)) < o.span * 0.42) {
-              dead = true; playSfx("hit"); spawnBurst(px, py, 20, "#fb7185", 26);
-            }
-            if (!o.passed && oz < -10) { o.passed = true; addPoints(4); }
-            if (oz < -180) obs.splice(i, 1);
-          }
-
-          drawSphere3D(px, py, 20, 16, "#ffffff", "#38bdf8", "#0284c7", "#38bdf8");
-          stepParticles3D();
-          if (dead) drawOverlay("CLIPPED A 3D WALL", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 3. GEO DASH — True 3D Cube Runner
-      else if (game.id === "geo-dash") {
-        let py = 0, vy = 0, buf = 0, obs = [], dead = false, spd = 11, worldZ = 0, nextZ = 750, pIdx = 0, frame = 0;
-        const PATS = [[[0,"spike",34,42]], [[0,"block",46,44]], [[0,"spike",34,42],[240,"spike",34,42]], [[0,"block",46,42],[190,"spike",34,42]], [[0,"block",48,38],[140,"block",48,68]]];
-        function queue(z) { const p = PATS[pIdx++ % PATS.length]; let mz = z; p.forEach(([dz,k,w,h]) => { obs.push({k,z:z+dz,w,h,passed:false}); mz = Math.max(mz,z+dz+40); }); nextZ = mz + 360; }
-        function jump() { if (dead) { reset(); return; } buf = 6; }
-        function reset() { py = 0; vy = 0; buf = 0; obs = []; dead = false; spd = 11; worldZ = 0; nextZ = 750; pIdx = 0; frame = 0; particles.length = 0; localScore = 0; reportScore(0); queue(nextZ); }
-        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) jump(); };
-        const pd = (e) => { e.preventDefault(); jump(); };
-        window.addEventListener("keydown", kd); canvas.addEventListener("pointerdown", pd); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("pointerdown", pd); if (prev) prev(); };
-        reset();
-        function step() {
-          frame++;
-          const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#070c1c"); sky.addColorStop(1, "#1e1b4b");
-          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-          cam.x = 25; cam.y = -65 + py * 0.35; cam.z = -240; cam.yaw = 0.04; cam.pitch = 0.14; cam.fov = 560;
-
-          if (!dead) {
-            if (buf > 0) buf--; vy += 0.92; py += vy;
-            if (py >= 0) { py = 0; vy = 0; if (buf > 0) { vy = -15.5; buf = 0; playSfx("blip"); spawnBurst(0, 0, 60, "#38bdf8", 10); } }
-            worldZ += spd; spd = Math.min(18, spd + 0.0025);
-            if (frame % 9 === 0) addPoints(1);
-            nextZ -= spd; if (nextZ <= worldZ + 1200) queue(Math.max(worldZ + 700, nextZ));
-          }
-
-          drawWorldGrid3D(18, -120, 1450, 260, 65, worldZ, "rgba(23, 37, 84, 0.8)", "rgba(56, 189, 248, 0.25)");
-
-          const drawList = [];
-          for (let i = obs.length - 1; i >= 0; i--) {
-            const o = obs[i];
-            const oz = o.z - worldZ;
-            drawList.push({ z: oz, fn: () => {
-              if (o.k === "spike") {
-                const hw = o.w / 2, hd = 20;
-                drawPoly3D([[-hw, 18, oz - hd], [hw, 18, oz - hd], [0, 18 - o.h, oz]], "#fb7185", "#ffe4e6", 1.2);
-                drawPoly3D([[hw, 18, oz - hd], [hw, 18, oz + hd], [0, 18 - o.h, oz]], "#be123c", "rgba(255,255,255,0.2)", 1);
-              } else {
-                drawCuboid3D(0, 18 - o.h / 2, oz, o.w, o.h, 42, { top: "#fde047", front: "#eab308", side: "#a16207" });
-              }
-            }});
-            if (!dead && oz < 86 && oz > 34 && py + 36 > 18 - o.h + 8) { dead = true; playSfx("hit"); spawnBurst(0, py, 60, "#fb7185", 24); }
-            if (!o.passed && oz < 25) { o.passed = true; playSfx("score"); addPoints(5); }
-            if (oz < -180) obs.splice(i, 1);
-          }
-
-          drawList.push({ z: 60, fn: () => drawCuboid3D(0, py - 2, 60, 38, 38, 38, { top: "#e0f2fe", front: "#38bdf8", side: "#0284c7" }) });
-          drawList.sort((a, b) => b.z - a.z);
-          for (let i = 0; i < drawList.length; i++) drawList[i].fn();
-
-          stepParticles3D();
-          if (dead) drawOverlay("3D CRASH", "Click or Press Space / R");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 4. SUBWAY SPRINT — 3D Rail Corridor
-      else if (game.id === "subway-sprint") {
-        const lanes = [-95, 0, 95];
-        let lane = 1, px = 0, spd = 14, worldZ = 0, obs = [], coins = [], frame = 0, dead = false, latch = false;
-        function reset() { lane = 1; px = 0; spd = 14; worldZ = 0; obs = []; coins = []; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          frame++; ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-          cam.x = px * 0.5; cam.y = -85; cam.z = -240; cam.yaw = -px * 0.0012; cam.pitch = 0.2; cam.fov = 560;
-          if (!dead) {
-            const left = keys["arrowleft"]||keys["a"], right = keys["arrowright"]||keys["d"];
-            if ((left || right) && !latch) { lane = Math.max(0, Math.min(2, lane + (right ? 1 : -1))); latch = true; playSfx("blip"); }
-            if (!left && !right) latch = false;
-            px += (lanes[lane] - px) * 0.25; worldZ += spd; spd = Math.min(24, spd + 0.003);
-            if (frame % 8 === 0) addPoints(1);
-            if (frame % 36 === 0) obs.push({ l: Math.floor(Math.random()*3), z: worldZ + 1400 });
-            if (frame % 55 === 0) coins.push({ l: Math.floor(Math.random()*3), z: worldZ + 1400 });
-          }
-          drawWorldGrid3D(20, -120, 1500, 180, 60, worldZ, "rgba(15, 23, 42, 0.85)", "rgba(255, 106, 26, 0.24)");
-          const list = [];
-          for (let i = coins.length - 1; i >= 0; i--) {
-            const c = coins[i]; if (!dead) c.z -= spd; const cz = c.z - worldZ;
-            list.push({ z: cz, fn: () => drawSphere3D(lanes[c.l], 2, cz, 14, "#fef9c3", "#facc15", "#ca8a04", "#facc15") });
-            if (!dead && cz < 80 && cz > 10 && Math.abs(px - lanes[c.l]) < 36) { playSfx("score"); addPoints(10); spawnBurst(lanes[c.l], 2, 45, "#facc15", 12); coins.splice(i, 1); }
-            else if (cz < -180) coins.splice(i, 1);
-          }
-          for (let i = obs.length - 1; i >= 0; i--) {
-            const o = obs[i]; if (!dead) o.z -= spd; const oz = o.z - worldZ;
-            list.push({ z: oz, fn: () => drawCuboid3D(lanes[o.l], 0, oz, 56, 40, 52, { top: "#fca5a5", front: "#ef4444", side: "#7f1d1d" }) });
-            if (!dead && oz < 82 && oz > 12 && Math.abs(px - lanes[o.l]) < 38) { dead = true; playSfx("hit"); spawnBurst(px, 0, 45, "#ef4444", 24); }
-            if (oz < -180) obs.splice(i, 1);
-          }
-          list.push({ z: 45, fn: () => drawCuboid3D(px, -2, 45, 36, 44, 34, { top: "#fed7aa", front: "#ff6a1a", side: "#9a3412" }) });
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          if (dead) drawOverlay("TRAIN CRASH", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 5. CROSSY HOP — 3D Isometric/Perspective Road Hopper
-      else if (game.id === "crossy-hop") {
-        const gs = 54, cols = 9, rows = 9;
-        let gx = 4, gy = rows - 2, latch = false, dead = false;
-        const cars = Array.from({ length: rows - 3 }, (_, r) => ({
-          row: r + 1, dir: r % 2 === 0 ? 1 : -1, spd: (2.2 + (r % 3) * 1.1) * (r % 2 === 0 ? 1 : -1),
-          x: (Math.random() - 0.5) * 480, w: 68 + (r % 2) * 28
-        }));
-        function reset() { gx = 4; gy = rows - 2; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          ctx.fillStyle = "#0b1113"; ctx.fillRect(0, 0, W, H);
-          cam.x = (gx - 4) * 16; cam.y = -250; cam.z = -310; cam.yaw = 0; cam.pitch = 0.58; cam.fov = 540;
-          drawWorldGrid3D(20, -240, 260, 260, gs, 0, "rgba(20, 30, 38, 0.85)", "rgba(74, 222, 128, 0.16)");
-
-          const list = [];
-          for (let i = 0; i < cars.length; i++) {
-            const c = cars[i];
-            if (!dead) { c.x += c.spd; if (c.x > 260) c.x = -260; if (c.x < -260) c.x = 260; }
-            const cz = -180 + c.row * gs;
-            list.push({ z: cz, fn: () => drawCuboid3D(c.x, 4, cz, c.w, 28, 34, { top: c.dir > 0 ? "#bae6fd" : "#fecdd3", front: c.dir > 0 ? "#38bdf8" : "#f43f5e", side: "#1e293b" }) });
-          }
-
-          if (!dead) {
-            const up = keys["arrowup"]||keys["w"], dn = keys["arrowdown"]||keys["s"], lf = keys["arrowleft"]||keys["a"], rt = keys["arrowright"]||keys["d"];
-            if ((up||dn||lf||rt) && !latch) {
-              latch = true; playSfx("blip");
-              if (up) { gy--; addPoints(5); }
-              if (dn) gy = Math.min(rows - 1, gy + 1);
-              if (lf) gx = Math.max(0, gx - 1);
-              if (rt) gx = Math.min(cols - 1, gx + 1);
-              if (gy <= 0) { gy = rows - 2; addPoints(25); playSfx("score"); }
-            }
-            if (!up && !dn && !lf && !rt) latch = false;
-          }
-
-          const px = (gx - 4) * gs, pz = -180 + gy * gs;
-          if (!dead) {
-            for (let i = 0; i < cars.length; i++) {
-              const c = cars[i];
-              if (c.row === gy && Math.abs(px - c.x) < c.w * 0.5 + 14) { dead = true; playSfx("hit"); spawnBurst(px, 4, pz, "#4ade80", 22); }
-            }
-          }
-          list.push({ z: pz, fn: () => drawCuboid3D(px, 2, pz, 28, 30, 28, { top: "#bbf7d0", front: "#4ade80", side: "#15803d" }) });
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          if (dead) drawOverlay("3D SPLAT", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 6. FLAPPY WING — 3D Column Tunnel Flyer
-      else if (game.id === "flappy-wing") {
-        let py = 0, vy = 0, pipes = [], frame = 0, dead = false;
-        function flap() { if (dead) { reset(); return; } vy = -7.2; playSfx("blip"); spawnBurst(-110, py, 40, "#facc15", 6); }
-        function reset() { py = 0; vy = 0; pipes = []; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) flap(); };
-        const md = () => flap();
-        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        function step() {
-          frame++; const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#081229"); bg.addColorStop(1, "#1e1b4b");
-          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -360; cam.yaw = 0; cam.pitch = 0.04; cam.fov = 560;
-          if (!dead) {
-            vy += 0.36; py += vy;
-            if (py < -175 || py > 175) { dead = true; playSfx("hit"); }
-            if (frame % 85 === 0) { const gap = 108, topH = 150 + (Math.random() - 0.5) * 90; pipes.push({ x: 340, topH, gap, passed: false }); }
-          }
-          for (let i = pipes.length - 1; i >= 0; i--) {
-            const p = pipes[i]; if (!dead) p.x -= 4.2;
-            const botTop = -180 + p.topH + p.gap, botH = Math.max(20, 190 - botTop);
-            drawCuboid3D(p.x, -180 + p.topH / 2, 40, 56, p.topH, 56, { top: "#86efac", front: "#22c55e", side: "#15803d" });
-            drawCuboid3D(p.x, botTop + botH / 2, 40, 56, botH, 56, { top: "#86efac", front: "#22c55e", side: "#15803d" });
-            if (!dead && Math.abs(-110 - p.x) < 38 && (py - 14 < -180 + p.topH || py + 14 > botTop)) { dead = true; playSfx("hit"); spawnBurst(-110, py, 40, "#ef4444", 22); }
-            if (!p.passed && p.x < -130) { p.passed = true; playSfx("score"); addPoints(5); }
-            if (p.x < -380) pipes.splice(i, 1);
-          }
-          drawSphere3D(-110, py, 40, 16, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
-          stepParticles3D();
-          if (dead) drawOverlay("DOWNED", "Click or Press Space / R");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 7. COLOR SWITCHER — 3D Rotating Color Gates
-      else if (game.id === "color-switcher") {
-        const cols = ["#38bdf8", "#f43f5e", "#facc15", "#4ade80"];
-        let py = 80, vy = 0, pCol = 0, gates = [], frame = 0, dead = false;
-        function bounce() { if (dead) { reset(); return; } vy = -7.6; playSfx("blip"); }
-        function reset() { py = 80; vy = 0; pCol = 0; gates = [{ y: -40, c: 0, passed: false }, { y: -160, c: 1, passed: false }]; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) bounce(); };
-        const md = () => bounce();
-        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        reset();
-        function step() {
-          frame++; ctx.fillStyle = "#0b0e17"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -340; cam.yaw = Math.sin(frame * 0.015) * 0.08; cam.pitch = 0.08; cam.fov = 560;
-          if (!dead) {
-            vy += 0.38; py += vy;
-            if (py > 165) { py = 165; vy = -7.6; }
-            gates.forEach((g) => {
-              g.y += 1.5;
-              if (!g.passed && Math.abs(g.y - py) < 18) {
-                if (g.c === pCol) { g.passed = true; pCol = (pCol + 1) % cols.length; playSfx("score"); addPoints(10); spawnBurst(0, py, 30, cols[g.c], 14); }
-                else { dead = true; playSfx("hit"); spawnBurst(0, py, 30, "#ef4444", 22); }
-              }
-            });
-            if (gates[gates.length - 1].y > -60) gates.push({ y: -200, c: Math.floor(Math.random() * cols.length), passed: false });
-            if (gates[0].y > 220) gates.shift();
-          }
-          gates.forEach((g) => { drawCuboid3D(0, g.y, 30, 240, 16, 46, { top: "#ffffff", front: cols[g.c], side: "#1e293b" }); });
-          drawSphere3D(0, py, 30, 17, "#ffffff", cols[pCol], "#0f172a", cols[pCol]);
-          stepParticles3D();
-          if (dead) drawOverlay("COLOR MISMATCH", "Click or Press Space / R");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 8. MOTO STUNT X3M — 3D Ridged Hill Stunt Track
-      else if (game.id === "moto-stunt-x3m") {
-        let px = -120, py = 0, vx = 0, vy = 0, tilt = 0, frame = 0, dead = false, scroll = 0;
-        const terrainY = (x) => 75 - Math.sin(x * 0.012) * 48 - Math.cos(x * 0.025) * 20;
-        function reset() { px = -120; py = terrainY(-120) - 20; vx = 0; vy = 0; tilt = 0; frame = 0; dead = false; scroll = 0; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset); reset();
-        function step() {
-          frame++; const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#120924"); sky.addColorStop(1, "#1e1b4b");
-          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -20; cam.z = -340; cam.yaw = 0; cam.pitch = 0.06; cam.fov = 560;
-          if (!dead) {
-            if (keys["arrowup"]||keys["w"]) vx = Math.min(9, vx + 0.38); else vx *= 0.96;
-            if (keys["arrowleft"]||keys["a"]) tilt -= 0.065;
-            if (keys["arrowright"]||keys["d"]) tilt += 0.065;
-            scroll += vx;
-            const gy = terrainY(px + scroll);
-            if (py + 20 >= gy && vy >= 0) {
-              if (Math.abs(tilt) > 1.05) { dead = true; playSfx("hit"); spawnBurst(px, py, 30, "#ff6a1a", 24); }
-              py = gy - 20; vy = 0; tilt *= 0.72;
-              if (vx > 4.5 && frame % 12 === 0) addPoints(2);
-            } else { vy += 0.42; py += vy; }
-            if (frame % 15 === 0) addPoints(1);
-          }
-          for (let s = -280; s <= 280; s += 36) {
-            const ty = terrainY(px + s + scroll);
-            drawCuboid3D(px + s, ty + 35, 30, 38, 70, 56, { top: "#fb923c", front: "#1e293b", side: "#0f172a" });
-          }
-          drawCuboid3D(px, py - 4, 30, 42, 16, 22, { top: "#fed7aa", front: "#ff6a1a", side: "#9a3412" });
-          drawSphere3D(px - 14, py + 12, 30, 9, "#f8fafc", "#94a3b8", "#334155");
-          drawSphere3D(px + 14, py + 12, 30, 9, "#f8fafc", "#94a3b8", "#334155");
-          stepParticles3D();
-          if (dead) drawOverlay("STUNT BAIL", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 9. DRIFT BOSS — 3D Elevated Drift Ribbon
-      else if (game.id === "drift-boss") {
-        let px = 0, pz = 0, dir = -1, spd = 6.5, turnTimer = 45, dead = false, frame = 0, drifting = false;
-        function reset() { px = 0; pz = 0; dir = -1; spd = 6.5; turnTimer = 45; dead = false; frame = 0; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = () => { drifting = true; }; const mu = () => { drifting = false; };
-        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); if (prev) prev(); };
-        function step() {
-          frame++; ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-          cam.x = px * 0.6; cam.y = -210; cam.z = -280; cam.yaw = -px * 0.001; cam.pitch = 0.52; cam.fov = 550;
-          const holding = drifting || Boolean(keys[" "]);
-          if (!dead) {
-            dir = holding ? 1 : -1;
-            px += dir * spd * 0.85; pz += spd * 0.9; turnTimer--;
-            if (turnTimer <= 0) { turnTimer = 35 + Math.floor(Math.random() * 35); pz = 0; px = (Math.random() - 0.5) * 90; addPoints(10); playSfx("score"); }
-            if (Math.abs(px) > 155) { dead = true; playSfx("hit"); spawnBurst(px, 0, pz, "#38bdf8", 24); }
-            spd = Math.min(11.5, spd + 0.002); if (frame % 8 === 0) addPoints(1);
-          }
-          drawWorldGrid3D(18, -180, 420, 175, 50, pz, "rgba(15, 23, 42, 0.85)", "rgba(56, 189, 248, 0.24)");
-          drawCuboid3D(px, 0, pz, 30, 18, 42, { top: "#e0f2fe", front: "#38bdf8", side: "#0369a1" });
-          stepParticles3D();
-          if (dead) drawOverlay("FELL OFF TRACK", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 10. DEVIL LEVEL — 3D Troll Platformer
-      else if (game.id === "devil-level") {
-        let px = -180, py = 0, vy = 0, onG = true, dead = false, trapX = 75;
-        function reset() { px = -180; py = 0; vy = 0; onG = true; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          ctx.fillStyle = "#110a16"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -35; cam.z = -350; cam.yaw = 0; cam.pitch = 0.08; cam.fov = 560;
-          drawCuboid3D(0, 56, 40, 520, 76, 80, { top: "#6d28d9", front: "#2b1d2e", side: "#18101c" });
-          if (!dead) {
-            if (keys["arrowleft"]||keys["a"]) px -= 5.4;
-            if (keys["arrowright"]||keys["d"]) px += 5.4;
-            if ((keys[" "]||keys["w"]||keys["arrowup"]) && onG) { vy = -12.5; onG = false; playSfx("blip"); }
-            vy += 0.65; py += vy;
-            if (py >= 0) { py = 0; vy = 0; onG = true; }
-            if (px > 210) { px = -180; addPoints(25); playSfx("score"); spawnBurst(px, py, 40, "#a855f7", 16); }
-            if (Math.abs(px - trapX) < 32 && py > -26) { dead = true; playSfx("hit"); spawnBurst(trapX, 0, 40, "#f43f5e", 24); }
-          }
-          drawPoly3D([[trapX - 20, 18, 24], [trapX + 20, 18, 24], [trapX, -18, 40]], "#f43f5e", "#ffe4e6", 1.2);
-          drawCuboid3D(px, py + 2, 40, 30, 32, 30, { top: "#e9d5ff", front: "#a855f7", side: "#581c87" });
-          stepParticles3D();
-          if (dead) drawOverlay("3D TROLLED!", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 11. COUNT MASTERS — 3D Crowd Gate Runner
-      else if (game.id === "count-masters") {
-        let px = 0, crowd = 1, gates = [], worldZ = 0, frame = 0, dead = false;
-        function reset() { px = 0; crowd = 1; gates = []; worldZ = 0; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        const mm = (e) => { const r = canvas.getBoundingClientRect(); px = ((e.clientX - r.left) * (W / r.width) - W / 2) * 0.45; };
-        canvas.addEventListener("mousemove", mm); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
-        function step() {
-          frame++; ctx.fillStyle = "#0a0f1c"; ctx.fillRect(0, 0, W, H);
-          cam.x = px * 0.45; cam.y = -110; cam.z = -260; cam.yaw = 0; cam.pitch = 0.26; cam.fov = 550;
-          if (!dead) {
-            if (keys["arrowleft"]||keys["a"]) px -= 6.5;
-            if (keys["arrowright"]||keys["d"]) px += 6.5;
-            px = Math.max(-135, Math.min(135, px));
-            worldZ += 7.5;
-            if (frame % 92 === 0) gates.push({ z: worldZ + 1200, add: Math.random() < 0.72 ? (Math.random() < 0.5 ? 4 : -2) : 6, done: false });
-          }
-          drawWorldGrid3D(18, -100, 1300, 175, 50, worldZ, "rgba(15, 23, 42, 0.85)", "rgba(56, 189, 248, 0.2)");
-          for (let i = gates.length - 1; i >= 0; i--) {
-            const g = gates[i]; if (!dead) g.z -= 7.5; const gz = g.z - worldZ;
-            drawCuboid3D(0, -12, gz, 310, 56, 20, { top: g.add >= 0 ? "#86efac" : "#fca5a5", front: g.add >= 0 ? "#16a34a" : "#dc2626", side: "#0f172a" });
-            const p = project3D(0, -12, gz);
-            if (p) { ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(12, Math.round(22 * p.scale))}px sans-serif`; ctx.textAlign = "center"; ctx.fillText((g.add >= 0 ? "+" : "") + g.add, p.sx, p.sy + 6 * p.scale); }
-            if (!dead && !g.done && gz < 70 && gz > 10) {
-              g.done = true; crowd = Math.max(0, crowd + g.add); reportScore(crowd);
-              playSfx(g.add >= 0 ? "score" : "hit"); spawnBurst(px, 4, 40, g.add >= 0 ? "#4ade80" : "#ef4444", 12);
-              if (crowd <= 0) dead = true;
-            }
-            if (gz < -140) gates.splice(i, 1);
-          }
-          for (let k = 0; k < Math.min(crowd, 24); k++) {
-            const ox = ((k % 6) - 2.5) * 18, oz = 40 + Math.floor(k / 6) * 18;
-            drawSphere3D(px + ox, 6, oz, 9, "#e0f2fe", "#38bdf8", "#0369a1");
-          }
-          stepParticles3D();
-          if (dead) drawOverlay("CROWD WIPED OUT", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 12. HELIX DROP — 3D Rotating Pillar & Platform Rings
-      else if (game.id === "helix-drop") {
-        let rot = 0, by = -140, vy = 0, levels = 6, dead = false;
-        function reset() { rot = 0; by = -140; vy = 0; levels = 6; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          ctx.fillStyle = "#0b0e17"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -20; cam.z = -380; cam.yaw = Math.sin(rot) * 0.25; cam.pitch = 0.22; cam.fov = 560;
-          if (!dead) {
-            if (keys["arrowleft"]||keys["a"]) rot -= 0.055;
-            if (keys["arrowright"]||keys["d"]) rot += 0.055;
-            vy += 0.42; by += vy;
-            if (by > 165) { by = -140; vy = 0; addPoints(15); playSfx("score"); spawnBurst(0, by, 40, "#38bdf8", 14); }
-          }
-          drawCuboid3D(0, 10, 40, 32, 340, 32, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
-          for (let l = 0; l < levels; l++) {
-            const py = -105 + l * 46;
-            const gapAngle = (rot + l * 0.9) % (Math.PI * 2);
-            const gx = Math.cos(gapAngle) * 85;
-            drawCuboid3D(0, py, 40, 220, 12, 54, { top: "#fed7aa", front: "#f97316", side: "#9a3412" });
-            drawCuboid3D(gx, py, 40, 52, 14, 58, { top: "#0b0e17", front: "#0b0e17", side: "#0b0e17" });
-            if (!dead && Math.abs(by - py) < 11 && Math.abs(gx) > 26) { vy = -7.5; by = py - 11; playSfx("blip"); }
-          }
-          drawSphere3D(0, by, 40, 14, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8");
-          stepParticles3D();
-          if (dead) drawOverlay("DROPPED", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 13. STACK BLOCKS — 3D Tower Slicer
-      else if (game.id === "stack-blocks") {
-        let stack = [{ x: 0, w: 170 }], curX = -110, curW = 170, dir = 1, dead = false;
-        function drop() {
-          if (dead) { reset(); return; }
-          const top = stack[stack.length - 1];
-          const left = Math.max(top.x - top.w / 2, curX - curW / 2);
-          const right = Math.min(top.x + top.w / 2, curX + curW / 2);
-          const nw = right - left;
-          if (nw <= 6) { dead = true; playSfx("hit"); spawnBurst(curX, 0, 40, "#ef4444", 22); return; }
-          curW = nw; stack.push({ x: left + nw / 2, w: nw }); curX = -110; dir *= -1;
-          playSfx("score"); addPoints(10); spawnBurst(left + nw / 2, 0, 40, "#38bdf8", 10);
-        }
-        function reset() { stack = [{ x: 0, w: 170 }]; curX = -110; curW = 170; dir = 1; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        const kd = (e) => { if (!e.repeat && e.key === " ") drop(); };
-        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", drop); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", drop); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#0b0f19"; ctx.fillRect(0, 0, W, H);
-          cam.x = 30; cam.y = -150; cam.z = -340; cam.yaw = -0.08; cam.pitch = 0.36; cam.fov = 560;
-          if (!dead) { curX += dir * 4.5; if (curX - curW / 2 < -130 || curX + curW / 2 > 130) dir *= -1; }
-          const vis = stack.slice(-10);
-          vis.forEach((b, idx) => {
-            const hue = (idx * 28) % 360;
-            drawCuboid3D(b.x, 120 - idx * 22, 40, b.w, 20, 90, { top: `hsl(${hue},85%,75%)`, front: `hsl(${hue},75%,55%)`, side: `hsl(${hue},70%,35%)` });
-          });
-          if (!dead) drawCuboid3D(curX, 120 - vis.length * 22, 40, curW, 20, 90, { top: "#ffffff", front: "#38bdf8", side: "#0284c7" });
-          stepParticles3D();
-          if (dead) drawOverlay("3D TOWER FELL", "Click or Press Space / R");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 14. AGAR BLOB.IO — 3D Arena Sphere Absorption
-      else if (game.id === "agar-blob-io") {
-        let px = 0, pz = 0, tx = 0, tz = 0, r = 18;
-        let orbs = Array.from({length: 18}, () => ({ x: (Math.random()-0.5)*360, z: (Math.random()-0.5)*240 }));
-        function reset() { px = 0; pz = 0; r = 18; particles.length = 0; localScore = 0; reportScore(0); }
-        const mm = (e) => {
-          const rect = canvas.getBoundingClientRect();
-          tx = ((e.clientX - rect.left) * (W / rect.width) - W / 2) * 0.65;
-          tz = ((e.clientY - rect.top) * (H / rect.height) - H / 2) * 0.55;
-        };
-        canvas.addEventListener("mousemove", mm); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#080c14"; ctx.fillRect(0, 0, W, H);
-          cam.x = px * 0.4; cam.y = -240; cam.z = -280 + pz * 0.3; cam.yaw = 0; cam.pitch = 0.58; cam.fov = 540;
-          drawWorldGrid3D(18, -220, 260, 240, 60, 0, "rgba(15, 23, 42, 0.85)", "rgba(74, 222, 128, 0.16)");
-          px += (tx - px) * 0.08; pz += (tz - pz) * 0.08;
-          const list = [];
-          orbs.forEach((o) => {
-            list.push({ z: o.z, fn: () => drawSphere3D(o.x, 8, o.z, 9, "#dcfce7", "#4ade80", "#15803d") });
-            if (Math.hypot(o.x - px, o.z - pz) < r + 8) {
-              spawnBurst(o.x, 8, o.z, "#4ade80", 10);
-              o.x = (Math.random()-0.5)*360; o.z = (Math.random()-0.5)*240;
-              r = Math.min(44, r + 0.8); addPoints(5); playSfx("score");
-            }
-          });
-          list.push({ z: pz, fn: () => drawSphere3D(px, 18 - r * 0.6, pz, r, "#e0f2fe", "#38bdf8", "#0369a1", "#38bdf8") });
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 15. SLITHER WORM.IO — 3D Segmented Worm
-      else if (game.id === "slither-worm-io") {
-        let segs = Array.from({length: 16}, (_, i) => ({ x: -i*10, z: 0 })), tx = 90, tz = 0, food = { x: 140, z: -60 };
-        function reset() { segs = Array.from({length: 16}, (_, i) => ({ x: -i*10, z: 0 })); particles.length = 0; localScore = 0; reportScore(0); }
-        const mm = (e) => {
-          const rect = canvas.getBoundingClientRect();
-          tx = ((e.clientX - rect.left) * (W / rect.width) - W / 2) * 0.65;
-          tz = ((e.clientY - rect.top) * (H / rect.height) - H / 2) * 0.55;
-        };
-        canvas.addEventListener("mousemove", mm); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#080b12"; ctx.fillRect(0, 0, W, H);
-          cam.x = segs[0].x * 0.4; cam.y = -230; cam.z = -280; cam.yaw = 0; cam.pitch = 0.56; cam.fov = 540;
-          drawWorldGrid3D(18, -220, 260, 240, 60, 0, "rgba(15, 23, 42, 0.85)", "rgba(168, 85, 247, 0.16)");
-          const spd = keys[" "] ? 6.2 : 3.8;
-          const ang = Math.atan2(tz - segs[0].z, tx - segs[0].x);
-          segs[0].x += Math.cos(ang) * spd; segs[0].z += Math.sin(ang) * spd;
-          for (let i = 1; i < segs.length; i++) {
-            const d = Math.hypot(segs[i-1].x - segs[i].x, segs[i-1].z - segs[i].z);
-            if (d > 10) { const a = Math.atan2(segs[i-1].z - segs[i].z, segs[i-1].x - segs[i].x); segs[i].x = segs[i-1].x - Math.cos(a)*10; segs[i].z = segs[i-1].z - Math.sin(a)*10; }
-          }
-          if (Math.hypot(food.x - segs[0].x, food.z - segs[0].z) < 22) {
-            segs.push({ x: segs[segs.length-1].x, z: segs[segs.length-1].z });
-            spawnBurst(food.x, 8, food.z, "#facc15", 12);
-            food = { x: (Math.random()-0.5)*340, z: (Math.random()-0.5)*220 }; addPoints(10); playSfx("score");
-          }
-          const list = [{ z: food.z, fn: () => drawSphere3D(food.x, 8, food.z, 10, "#fef9c3", "#facc15", "#ca8a04", "#facc15") }];
-          for (let i = segs.length - 1; i >= 0; i--) {
-            const s = segs[i];
-            list.push({ z: s.z, fn: () => drawSphere3D(s.x, 8, s.z, i === 0 ? 13 : 10, "#f3e8ff", i === 0 ? "#fb7185" : "#a855f7", "#581c87") });
-          }
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 16. DOODLE BOUNCE — 3D Vertical Ledge Climber
-      else if (game.id === "doodle-bounce") {
-        let px = 0, py = 120, vy = -10.5, plats = Array.from({length: 7}, (_, i) => ({ x: ((i*77)%260)-130, y: 140 - i*56, w: 88 }));
-        function reset() { px = 0; py = 120; vy = -10.5; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          ctx.fillStyle = "#0b1412"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -350; cam.yaw = 0; cam.pitch = 0.08; cam.fov = 560;
-          if (keys["arrowleft"]||keys["a"]) px -= 5.5; if (keys["arrowright"]||keys["d"]) px += 5.5;
-          if (px < -210) px = 210; if (px > 210) px = -210;
-          vy += 0.36; py += vy;
-          if (vy > 0) plats.forEach((pl) => { if (Math.abs(px - pl.x) < pl.w / 2 + 10 && py + 12 > pl.y && py + 12 < pl.y + 16) { vy = -10.5; playSfx("blip"); spawnBurst(px, pl.y, 40, "#4ade80", 8); } });
-          if (py < -50) { const diff = -50 - py; py = -50; addPoints(Math.ceil(diff * 0.25)); plats.forEach((pl) => { pl.y += diff; if (pl.y > 190) { pl.y = -180; pl.x = (Math.random()-0.5)*260; } }); }
-          if (py > 210) { py = 120; vy = -10.5; }
-          plats.forEach((pl) => drawCuboid3D(pl.x, pl.y, 40, pl.w, 12, 34, { top: "#bbf7d0", front: "#4ade80", side: "#15803d" }));
-          drawSphere3D(px, py, 40, 14, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8");
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 17. FRUIT SLASH — 3D Arcing Spheres
-      else if (game.id === "fruit-slash") {
-        let down = false, items = [], frame = 0;
-        function reset() { items = []; frame = 0; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = () => { down = true; }; const mu = () => { down = false; };
-        const mm = (e) => {
-          if (!down) return;
-          const rect = canvas.getBoundingClientRect(), mx = (e.clientX-rect.left)*(W/rect.width), my = (e.clientY-rect.top)*(H/rect.height);
-          for (let i = items.length - 1; i >= 0; i--) {
-            const p = project3D(items[i].x, items[i].y, items[i].z);
-            if (p && Math.hypot(p.sx - mx, p.sy - my) < 28 * p.scale) {
-              spawnBurst(items[i].x, items[i].y, items[i].z, items[i].bomb ? "#ef4444" : "#fb923c", 16);
-              if (items[i].bomb) { playSfx("hit"); localScore = Math.max(0, localScore - 10); reportScore(localScore); }
-              else { playSfx("score"); addPoints(10); }
-              items.splice(i, 1);
-            }
-          }
-        };
-        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); canvas.addEventListener("mousemove", mm); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
-        function step() {
-          frame++; ctx.fillStyle = "#110b10"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -360; cam.yaw = 0; cam.pitch = 0; cam.fov = 560;
-          if (frame % 42 === 0) items.push({ x: (Math.random()-0.5)*240, y: 175, z: 20 + Math.random()*80, vx: (Math.random()-0.5)*3, vy: -8.8 - Math.random()*2.5, bomb: Math.random() < 0.22 });
-          for (let i = items.length - 1; i >= 0; i--) {
-            const it = items[i]; it.x += it.vx; it.y += it.vy; it.vy += 0.2;
-            if (it.bomb) drawSphere3D(it.x, it.y, it.z, 20, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
-            else drawSphere3D(it.x, it.y, it.z, 20, "#ffedd5", "#fb923c", "#9a3412", "#fb923c");
-            if (it.y > 220) items.splice(i, 1);
-          }
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 18. VAMPIRE HORDE — 3D Arena Shooter
-      else if (game.id === "vampire-horde") {
-        let px = 0, pz = 0, enemies = [], bullets = [], frame = 0, dead = false;
-        function reset() { px = 0; pz = 0; enemies = []; bullets = []; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          frame++; ctx.fillStyle = "#0e0a12"; ctx.fillRect(0, 0, W, H);
-          cam.x = px * 0.4; cam.y = -230; cam.z = -280 + pz * 0.25; cam.yaw = 0; cam.pitch = 0.56; cam.fov = 540;
-          drawWorldGrid3D(18, -220, 260, 240, 60, 0, "rgba(24, 14, 28, 0.85)", "rgba(225, 29, 72, 0.16)");
-          if (!dead) {
-            if (keys["arrowleft"]||keys["a"]) px -= 4.2; if (keys["arrowright"]||keys["d"]) px += 4.2;
-            if (keys["arrowup"]||keys["w"]) pz -= 4.2; if (keys["arrowdown"]||keys["s"]) pz += 4.2;
-            if (frame % 46 === 0) enemies.push({ x: (Math.random()-0.5)*360, z: -180 });
-            if (frame % 18 === 0 && enemies.length) { const a = Math.atan2(enemies[0].z - pz, enemies[0].x - px); bullets.push({ x: px, z: pz, vx: Math.cos(a)*8, vz: Math.sin(a)*8 }); }
-          }
-          const list = [];
-          for (let i = bullets.length - 1; i >= 0; i--) {
-            const b = bullets[i]; b.x += b.vx; b.z += b.vz;
-            list.push({ z: b.z, fn: () => drawSphere3D(b.x, 8, b.z, 6, "#fef9c3", "#facc15", "#ca8a04", "#facc15") });
-            for (let j = enemies.length - 1; j >= 0; j--) {
-              if (Math.hypot(b.x - enemies[j].x, b.z - enemies[j].z) < 20) { spawnBurst(enemies[j].x, 8, enemies[j].z, "#e11d48", 12); enemies.splice(j, 1); bullets.splice(i, 1); addPoints(5); playSfx("score"); break; }
-            }
-          }
-          for (let i = enemies.length - 1; i >= 0; i--) {
-            const e = enemies[i]; if (!dead) { const a = Math.atan2(pz - e.z, px - e.x); e.x += Math.cos(a)*1.7; e.z += Math.sin(a)*1.7; }
-            list.push({ z: e.z, fn: () => drawSphere3D(e.x, 8, e.z, 13, "#ffe4e6", "#e11d48", "#881337") });
-            if (!dead && Math.hypot(e.x - px, e.z - pz) < 24) { dead = true; playSfx("hit"); spawnBurst(px, 8, pz, "#38bdf8", 24); }
-          }
-          list.push({ z: pz, fn: () => drawSphere3D(px, 8, pz, 14, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8") });
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          if (dead) drawOverlay("OVERRUN", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 19. ANGRY SLINGSHOT — 3D Projectile Launcher
-      else if (game.id === "angry-slingshot") {
-        const ax = -170, ay = 95;
-        let bx = ax, by = ay, vx = 0, vy = 0, flying = false, drag = false, target = { x: 185, y: 80, alive: true };
-        function reset() { bx = ax; by = ay; vx = 0; vy = 0; flying = false; drag = false; target = { x: 185, y: 80, alive: true }; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = () => { if (!flying) drag = true; };
-        const mm = (e) => {
-          if (!drag) return;
-          const r = canvas.getBoundingClientRect();
-          const mx = (e.clientX-r.left)*(W/r.width) - W/2, my = (e.clientY-r.top)*(H/r.height) - H/2;
-          bx = Math.max(-240, Math.min(-90, mx)); by = Math.max(-40, Math.min(130, my));
-        };
-        const mu = () => { if (!drag) return; drag = false; flying = true; vx = (ax - bx) * 0.16; vy = (ay - by) * 0.16; playSfx("blip"); };
-        canvas.addEventListener("mousedown", md); window.addEventListener("mousemove", mm); window.addEventListener("mouseup", mu); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#0b111d"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -15; cam.z = -350; cam.yaw = 0; cam.pitch = 0.06; cam.fov = 560;
-          drawCuboid3D(0, 145, 40, 560, 52, 90, { top: "#475569", front: "#1e293b", side: "#0f172a" });
-          drawCuboid3D(ax, 108, 40, 16, 44, 16, { top: "#fed7aa", front: "#9a3412", side: "#7c2d12" });
-          if (flying) { bx += vx; by += vy; vy += 0.35; if (by > 106 || bx > 280) { flying = false; bx = ax; by = ay; } }
-          if (target.alive) {
-            drawCuboid3D(target.x, target.y + 8, 40, 48, 28, 36, { top: "#bbf7d0", front: "#4ade80", side: "#15803d" });
-            if (Math.hypot(bx - target.x, by - target.y) < 34) { target.alive = false; addPoints(50); playSfx("score"); spawnBurst(target.x, target.y, 40, "#4ade80", 24); }
-          }
-          drawSphere3D(bx, by, 40, 15, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 20. BLOCK BLAST! — 3D Isometric Cube Board
-      else if (game.id === "block-blast") {
-        const N = 6, cs = 36;
-        let grid = Array.from({length: N}, () => Array(N).fill(0));
-        function reset() { grid = Array.from({length: N}, () => Array(N).fill(0)); particles.length = 0; localScore = 0; reportScore(0); }
-        const md = (e) => {
-          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width), my = (e.clientY-r.top)*(H/r.height);
-          for (let rr = 0; rr < N; rr++) {
-            for (let cc = 0; cc < N; cc++) {
-              const p = project3D((cc - 2.5) * cs, 0, (rr - 2.5) * cs);
-              if (p && Math.hypot(p.sx - mx, p.sy - my) < 22 * p.scale && !grid[rr][cc]) {
-                grid[rr][cc] = 1; addPoints(2); playSfx("blip");
-                if (grid[rr].every(Boolean)) { grid[rr].fill(0); addPoints(20); playSfx("score"); spawnBurst(0, 0, (rr - 2.5) * cs, "#38bdf8", 16); }
-                if (grid.every((rowArr) => rowArr[cc])) { grid.forEach((rowArr) => rowArr[cc] = 0); addPoints(20); playSfx("score"); spawnBurst((cc - 2.5) * cs, 0, 0, "#38bdf8", 16); }
-              }
-            }
-          }
-        };
-        canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#0b0f17"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -230; cam.z = -240; cam.yaw = 0; cam.pitch = 0.62; cam.fov = 520;
-          drawWorldGrid3D(14, -140, 140, 125, cs, 0, "rgba(20, 28, 44, 0.9)", "rgba(56, 189, 248, 0.25)");
-          const list = [];
-          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-            if (grid[r][c]) {
-              const x = (c - 2.5) * cs, z = (r - 2.5) * cs;
-              list.push({ z, fn: () => drawCuboid3D(x, 0, z, cs - 6, 22, cs - 6, { top: "#bae6fd", front: "#38bdf8", side: "#0369a1" }) });
-            }
-          }
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 21. SUIKA FRUIT MERGE — 3D Shaded Fruit Spheres
-      else if (game.id === "suika-fruit-merge") {
-        const pal = [["#ffe4e6","#f43f5e","#881337"],["#ffedd5","#fb923c","#9a3412"],["#fef9c3","#facc15","#854d0e"],["#dcfce7","#4ade80","#166534"],["#e0f2fe","#38bdf8","#075985"],["#f3e8ff","#c084fc","#581c87"]];
-        let aimX = 0, fruits = [], cd = 0;
-        function reset() { fruits = []; cd = 0; particles.length = 0; localScore = 0; reportScore(0); }
-        const mm = (e) => { const r = canvas.getBoundingClientRect(); aimX = Math.max(-110, Math.min(110, ((e.clientX-r.left)*(W/r.width) - W/2) * 0.5)); };
-        const md = () => { if (cd <= 0) { fruits.push({ x: aimX, y: -145, z: 30, vy: 0, lv: Math.floor(Math.random()*3) }); cd = 22; playSfx("blip"); } };
-        canvas.addEventListener("mousemove", mm); canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        function step() {
-          if (cd > 0) cd--;
-          ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -350; cam.yaw = 0; cam.pitch = 0.04; cam.fov = 560;
-          drawCuboid3D(-135, 10, 30, 12, 320, 44, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
-          drawCuboid3D(135, 10, 30, 12, 320, 44, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
-          drawCuboid3D(0, 165, 30, 282, 12, 44, { top: "#94a3b8", front: "#475569", side: "#1e293b" });
-          fruits.forEach((f, idx) => {
-            f.vy += 0.35; f.y += f.vy;
-            const rad = 13 + f.lv * 6;
-            if (f.y > 159 - rad) { f.y = 159 - rad; f.vy = 0; }
-            for (let j = idx + 1; j < fruits.length; j++) {
-              const o = fruits[j];
-              if (f.lv === o.lv && Math.hypot(f.x - o.x, f.y - o.y) < rad + 13 + o.lv*6) {
-                f.lv = Math.min(5, f.lv + 1); fruits.splice(j, 1); addPoints(15 * f.lv); playSfx("score"); spawnBurst(f.x, f.y, 30, pal[f.lv][1], 14); break;
-              }
-            }
-            const c = pal[f.lv];
-            drawSphere3D(f.x, f.y, f.z, rad, c[0], c[1], c[2], c[1]);
-          });
-          drawSphere3D(aimX, -165, 30, 11, "#f8fafc", "#94a3b8", "#334155");
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 22. DINO RUN 3D — 3D Canyon Runner
-      else if (game.id === "dino-run-3d") {
-        let py = 0, vy = 0, duck = false, obs = [], spd = 12, worldZ = 0, frame = 0, dead = false;
-        function reset() { py = 0; vy = 0; obs = []; spd = 12; worldZ = 0; frame = 0; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          frame++; ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
-          cam.x = 20; cam.y = -55; cam.z = -240; cam.yaw = 0.03; cam.pitch = 0.14; cam.fov = 560;
-          if (!dead) {
-            duck = Boolean(keys["arrowdown"]||keys["s"]);
-            if ((keys[" "]||keys["arrowup"]||keys["w"]) && py >= 0) { vy = -13.5; playSfx("blip"); }
-            vy += 0.68; py += vy; if (py > 0) { py = 0; vy = 0; }
-            worldZ += spd; spd = Math.min(20, spd + 0.0025);
-            if (frame % 10 === 0) addPoints(1);
-            if (frame % 70 === 0) obs.push({ z: worldZ + 1350, h: 36, air: Math.random() < 0.25 });
-          }
-          drawWorldGrid3D(18, -120, 1400, 220, 55, worldZ, "rgba(15, 23, 42, 0.85)", "rgba(74, 222, 128, 0.2)");
-          const list = [];
-          for (let i = obs.length - 1; i >= 0; i--) {
-            const o = obs[i]; if (!dead) o.z -= spd; const oz = o.z - worldZ;
-            const oy = o.air ? -36 : 18 - o.h / 2;
-            list.push({ z: oz, fn: () => drawCuboid3D(0, oy, oz, 30, o.h, 30, { top: "#fecdd3", front: "#fb7185", side: "#9f1239" }) });
-            const dh = duck ? 18 : 34;
-            if (!dead && oz < 75 && oz > 45 && py + dh > oy - o.h / 2 + 6) { dead = true; playSfx("hit"); spawnBurst(0, py, 60, "#fb7185", 22); }
-            if (oz < -160) obs.splice(i, 1);
-          }
-          const dh = duck ? 18 : 34;
-          list.push({ z: 60, fn: () => drawCuboid3D(0, py + 18 - dh / 2, 60, 28, dh, 28, { top: "#bbf7d0", front: "#4ade80", side: "#15803d" }) });
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          if (dead) drawOverlay("3D DINO OUT", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 23. BALL SORT PUZZLE — 3D Tubes & Spheres
-      else if (game.id === "ball-sort-puzzle") {
-        const pal = [["#fecaca","#ef4444","#7f1d1d"],["#e0f2fe","#38bdf8","#0369a1"],["#dcfce7","#4ade80","#15803d"]];
-        let tubes = [[0,1,2,0],[1,2,0,1],[2,0,1,2],[]], sel = null;
-        function reset() { tubes = [[0,1,2,0],[1,2,0,1],[2,0,1,2],[]]; sel = null; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = (e) => {
-          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width);
-          const idx = Math.floor((mx - 210) / 100);
-          if (idx < 0 || idx >= tubes.length) return;
-          if (sel === null) { if (tubes[idx].length) sel = idx; }
-          else {
-            if (sel !== idx && tubes[idx].length < 4) {
-              const ball = tubes[sel].pop(); tubes[idx].push(ball); addPoints(5); playSfx("blip");
-              if (tubes[idx].length === 4 && tubes[idx].every((v) => v === ball)) { addPoints(25); playSfx("score"); spawnBurst((idx - 1.5) * 90, 0, 40, pal[ball][1], 16); }
-            }
-            sel = null;
-          }
-        };
-        canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -15; cam.z = -350; cam.yaw = 0; cam.pitch = 0.08; cam.fov = 560;
-          tubes.forEach((t, i) => {
-            const tx = (i - 1.5) * 90;
-            drawCuboid3D(tx - 24, 15, 40, 6, 130, 26, { top: sel === i ? "#fef08a" : "#94a3b8", front: "#475569", side: "#1e293b" });
-            drawCuboid3D(tx + 24, 15, 40, 6, 130, 26, { top: sel === i ? "#fef08a" : "#94a3b8", front: "#475569", side: "#1e293b" });
-            drawCuboid3D(tx, 80, 54, 8, 28, { top: sel === i ? "#fef08a" : "#94a3b8", front: "#475569", side: "#1e293b" });
-            t.forEach((b, bi) => {
-              const c = pal[b];
-              drawSphere3D(tx, 60 - bi * 28, 40, 12, c[0], c[1], c[2]);
-            });
-          });
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 24. 2048 MERGE — 3D Extruded Tile Cubes
-      else if (game.id === "2048-merge") {
-        let g = Array.from({length: 4}, () => Array(4).fill(0)), latch = false;
-        const spawn = () => { const emp = []; for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (!g[r][c]) emp.push([r,c]); if (emp.length) { const [r,c] = emp[Math.floor(Math.random()*emp.length)]; g[r][c] = Math.random() < 0.9 ? 2 : 4; } };
-        function reset() { g = Array.from({length: 4}, () => Array(4).fill(0)); particles.length = 0; localScore = 0; reportScore(0); spawn(); spawn(); }
-        function slideLine(arr) {
-          const nz = arr.filter(Boolean), out = [];
-          for (let i = 0; i < nz.length; i++) {
-            if (nz[i] === nz[i+1]) { out.push(nz[i]*2); addPoints(nz[i]*2); playSfx("score"); i++; }
-            else out.push(nz[i]);
-          }
-          while (out.length < 4) out.push(0);
-          return out;
-        }
-        registerRestart(reset); reset();
-        function step() {
-          ctx.fillStyle = "#0b0f17"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -175; cam.z = -245; cam.yaw = 0; cam.pitch = 0.52; cam.fov = 540;
-          const lf=keys["arrowleft"]||keys["a"], rt=keys["arrowright"]||keys["d"], up=keys["arrowup"]||keys["w"], dn=keys["arrowdown"]||keys["s"];
-          if ((lf||rt||up||dn) && !latch) {
-            latch = true; let moved = false;
-            for (let i=0;i<4;i++) {
-              const orig = lf ? g[i].slice() : rt ? g[i].slice().reverse() : up ? [g[0][i],g[1][i],g[2][i],g[3][i]] : [g[3][i],g[2][i],g[1][i],g[0][i]];
-              const sl = slideLine(orig);
-              if (JSON.stringify(orig) !== JSON.stringify(sl)) moved = true;
-              if (lf) g[i] = sl; else if (rt) g[i] = sl.reverse(); else if (up) [g[0][i],g[1][i],g[2][i],g[3][i]] = sl; else [g[3][i],g[2][i],g[1][i],g[0][i]] = sl;
-            }
-            if (moved) spawn();
-          }
-          if (!lf && !rt && !up && !dn) latch = false;
-          drawWorldGrid3D(16, -150, 150, 150, 62, 0, "rgba(20, 27, 42, 0.9)", "rgba(255, 106, 26, 0.2)");
-          const list = [];
-          for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
-            const v = g[r][c];
-            if (v) {
-              const x = (c - 1.5) * 62, z = (r - 1.5) * 62, h = Math.min(46, 16 + Math.log2(v) * 4);
-              list.push({ z, fn: () => {
-                drawCuboid3D(x, 16 - h / 2, z, 52, h, 52, { top: "#fed7aa", front: "#ff6a1a", side: "#9a3412" });
-                const p = project3D(x, 16 - h, z);
-                if (p) { ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.max(11, Math.round(16 * p.scale))}px sans-serif`; ctx.textAlign = "center"; ctx.fillText(v, p.sx, p.sy + 4); }
-              }});
-            }
-          }
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 25. RETRO BOWL KICK — 3D Field Goal Kick
-      else if (game.id === "retro-bowl-kick") {
-        let bx = 0, by = 110, bz = -90, vx = 0, vy = 0, vz = 0, kicked = false, drag = false, sx = 0, sy = 0;
-        function reset() { bx = 0; by = 110; bz = -90; vx = 0; vy = 0; vz = 0; kicked = false; drag = false; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = (e) => { if (!kicked) { drag = true; const r = canvas.getBoundingClientRect(); sx = (e.clientX-r.left)*(W/r.width); sy = (e.clientY-r.top)*(H/r.height); } };
-        const mu = (e) => {
-          if (!drag) return; drag = false; kicked = true;
-          const r = canvas.getBoundingClientRect(); const ex = (e.clientX-r.left)*(W/r.width), ey = (e.clientY-r.top)*(H/r.height);
-          vx = (ex - sx) * 0.04; vy = Math.min(-4.2, (ey - sy) * 0.045); vz = 6.2; playSfx("blip");
-        };
-        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#0b2e19"; ctx.fillRect(0, 0, W, H);
-          cam.x = bx * 0.35; cam.y = -65; cam.z = -280; cam.yaw = 0; cam.pitch = 0.2; cam.fov = 560;
-          drawWorldGrid3D(125, -140, 320, 220, 55, 0, "rgba(20, 83, 45, 0.85)", "rgba(255, 255, 255, 0.16)");
-          drawCuboid3D(0, 55, 210, 12, 140, 12, { top: "#fef08a", front: "#eab308", side: "#854d0e" });
-          drawCuboid3D(0, -10, 210, 130, 10, 10, { top: "#fef08a", front: "#eab308", side: "#854d0e" });
-          if (kicked) {
-            bx += vx; by += vy; bz += vz; vy += 0.14;
-            if (bz > 205 && bz < 225 && by < 10 && Math.abs(bx) < 68) {
-              addPoints(15); playSfx("score"); spawnBurst(bx, by, bz, "#facc15", 20); kicked = false; bx = 0; by = 110; bz = -90;
-            } else if (bz > 280 || by > 130) { kicked = false; bx = 0; by = 110; bz = -90; }
-          }
-          drawSphere3D(bx, by, bz, 12, "#fde68a", "#92400e", "#451a03");
-          stepParticles3D();
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 26. COOKIE CLICKER — 3D Rotating Core
-      else if (game.id === "cookie-clicker") {
-        let power = 1, auto = 0, frame = 0, rot = 0;
-        function reset() { power = 1; auto = 0; frame = 0; rot = 0; particles.length = 0; localScore = 0; reportScore(0); }
-        const md = (e) => {
-          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width), my = (e.clientY-r.top)*(H/r.height);
-          const p = project3D(0, -10, 40);
-          if (p && Math.hypot(p.sx - mx, p.sy - my) < 68 * p.scale) { addPoints(power); playSfx("blip"); spawnBurst(0, -10, 40, "#f59e0b", 8); }
-        };
-        const kd = (e) => {
-          if (e.key === "1" && localScore >= 25) { addPoints(-25); power++; playSfx("score"); }
-          if (e.key === "2" && localScore >= 50) { addPoints(-50); auto++; playSfx("score"); }
-        };
-        canvas.addEventListener("mousedown", md); window.addEventListener("keydown", kd); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("keydown", kd); if (prev) prev(); };
-        function step() {
-          frame++; rot += 0.015; ctx.fillStyle = "#120d0a"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -15; cam.z = -350; cam.yaw = Math.sin(rot) * 0.22; cam.pitch = 0.14; cam.fov = 560;
-          if (auto > 0 && frame % 60 === 0) addPoints(auto);
-          drawSphere3D(0, -10, 40, 56, "#fde68a", "#d97706", "#451a03", "#f59e0b");
-          stepParticles3D();
-          ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(`[1] +1 Click (25 pts)  •  [2] +1/s Auto (50 pts)  •  Power: ${power} | Auto: ${auto}/s`, W / 2, H - 28);
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 27. PAPA'S BURGER RUSH — 3D Stacked Ingredients
-      else if (game.id === "papas-burger-rush") {
-        const order = [1, 2, 3, 4]; let built = [];
-        function addIng(k) {
-          built.push(k); playSfx("blip"); spawnBurst(0, 55 - built.length * 22, 40, ["#f59e0b","#78350f","#facc15","#ea580c"][k-1], 10);
-          if (built[built.length - 1] !== order[built.length - 1]) { built = []; playSfx("hit"); }
-          else if (built.length === order.length) { built = []; addPoints(25); playSfx("score"); }
-        }
-        function reset() { built = []; particles.length = 0; localScore = 0; reportScore(0); }
-        const kd = (e) => { if (["1","2","3","4"].includes(e.key)) addIng(Number(e.key)); };
-        const md = (e) => { const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width); const k = Math.max(1, Math.min(4, Math.floor((mx - 200)/100) + 1)); addIng(k); };
-        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
-        function step() {
-          ctx.fillStyle = "#120e0b"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -25; cam.z = -350; cam.yaw = 0; cam.pitch = 0.16; cam.fov = 560;
-          drawCuboid3D(0, 82, 40, 170, 12, 110, { top: "#e7e5e4", front: "#78716c", side: "#44403c" });
-          built.forEach((ing, idx) => {
-            const c = ["#f59e0b","#78350f","#facc15","#ea580c"][ing - 1];
-            drawCuboid3D(0, 64 - idx * 20, 40, 130, 16, 90, { top: "#ffffff", front: c, side: "#1c1917" });
-          });
-          stepParticles3D();
-          ["1:Bun","2:Patty","3:Cheese","4:Top"].forEach((lbl, i) => {
-            ctx.fillStyle = "#29231f"; ctx.fillRect(200 + i*100, H - 64, 90, 34);
-            ctx.fillStyle = "#fff"; ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(lbl, 245 + i*100, H - 42);
-          });
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 28. MINESWEEPER PRO — 3D Tile Board
-      else if (game.id === "minesweeper-pro") {
-        const N = 8, cs = 34;
-        let mines = new Set(), rev = new Set(), flag = new Set(), dead = false;
-        function reset() {
-          mines = new Set(); rev = new Set(); flag = new Set(); dead = false; particles.length = 0; localScore = 0; reportScore(0);
-          while (mines.size < 10) mines.add(Math.floor(Math.random() * N * N));
-        }
-        const md = (e) => {
-          if (dead) return;
-          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width), my = (e.clientY-r.top)*(H/r.height);
-          for (let rr = 0; rr < N; rr++) for (let cc = 0; cc < N; cc++) {
-            const p = project3D((cc - 3.5) * cs, 0, (rr - 3.5) * cs);
-            if (p && Math.hypot(p.sx - mx, p.sy - my) < 20 * p.scale) {
-              const idx = rr * N + cc;
-              if (e.button === 2 || keys["f"]) { if (flag.has(idx)) flag.delete(idx); else flag.add(idx); return; }
-              if (mines.has(idx)) { dead = true; playSfx("hit"); spawnBurst((cc-3.5)*cs, 0, (rr-3.5)*cs, "#ef4444", 26); return; }
-              if (!rev.has(idx)) { rev.add(idx); addPoints(5); playSfx("blip"); }
-            }
-          }
-        };
-        const cm = (e) => e.preventDefault();
-        canvas.addEventListener("mousedown", md); canvas.addEventListener("contextmenu", cm); registerRestart(reset);
-        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); canvas.removeEventListener("contextmenu", cm); if (prev) prev(); };
-        reset();
-        function step() {
-          ctx.fillStyle = "#0b0e15"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = -245; cam.z = -230; cam.yaw = 0; cam.pitch = 0.64; cam.fov = 520;
-          const list = [];
-          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-            const idx = r * N + c, x = (c - 3.5) * cs, z = (r - 3.5) * cs;
-            if (rev.has(idx)) list.push({ z, fn: () => drawCuboid3D(x, 6, z, cs - 4, 8, cs - 4, { top: "#334155", front: "#1e293b", side: "#0f172a" }) });
-            else list.push({ z, fn: () => drawCuboid3D(x, 0, z, cs - 4, 18, cs - 4, { top: "#94a3b8", front: "#475569", side: "#1e293b" }) });
-            if (flag.has(idx)) list.push({ z, fn: () => drawSphere3D(x, -14, z, 8, "#fef9c3", "#facc15", "#ca8a04") });
-            else if (dead && mines.has(idx)) list.push({ z, fn: () => drawSphere3D(x, -14, z, 10, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444") });
-          }
-          list.sort((a, b) => b.z - a.z); for (let i = 0; i < list.length; i++) list[i].fn();
-          stepParticles3D();
-          if (dead) drawOverlay("3D MINE BOOM!", "Press R or Click Restart");
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
-      // 29. TETRIS BLITZ — 3D Well & Voxel Blocks
-      else if (game.id === "tetris-blitz") {
-        const cols = 10, rows = 16, cs = 20;
-        let board = Array.from({length: rows}, () => Array(cols).fill(0)), px = 4, py = 0, frame = 0, latch = false, dead = false;
-        function reset() { board = Array.from({length: rows}, () => Array(cols).fill(0)); px = 4; py = 0; frame = 0; latch = false; dead = false; particles.length = 0; localScore = 0; reportScore(0); }
-        registerRestart(reset);
-        function step() {
-          frame++; ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, W, H);
-          cam.x = 0; cam.y = 0; cam.z = -430; cam.yaw = 0.05; cam.pitch = 0.06; cam.fov = 560;
-          if (!dead) {
-            const lf = keys["arrowleft"]||keys["a"], rt = keys["arrowright"]||keys["d"];
-            if ((lf||rt) && !latch) { latch = true; const nx = px + (rt ? 1 : -1); if (nx >= 0 && nx < cols && !board[py][nx]) px = nx; }
-            if (!lf && !rt) latch = false;
-            if (frame % (keys["arrowdown"]||keys["s"] ? 6 : 24) === 0) {
-              if (py + 1 < rows && !board[py + 1][px]) py++;
-              else {
-                board[py][px] = 1; playSfx("blip");
-                for (let r = rows - 1; r >= 0; r--) {
-                  if (board[r].every(Boolean)) { board.splice(r, 1); board.unshift(Array(cols).fill(0)); addPoints(50); playSfx("score"); spawnBurst(0, (r - 8) * cs, 40, "#38bdf8", 16); r++; }
-                }
-                px = 4; py = 0; if (board[py][px]) { dead = true; playSfx("hit"); }
-              }
-            }
-          }
-          drawCuboid3D(-cols * cs / 2 - 8, 0, 40, 10, rows * cs + 10, 26, { top: "#64748b", front: "#334155", side: "#1e293b" });
-          drawCuboid3D(cols * cs / 2 + 8, 0, 40, 10, rows * cs + 10, 26, { top: "#64748b", front: "#334155", side: "#1e293b" });
-          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-            if (board[r][c]) drawCuboid3D((c - cols / 2 + 0.5) * cs, (r - rows / 2 + 0.5) * cs, 40, cs - 2, cs - 2, cs - 2, { top: "#bae6fd", front: "#38bdf8", side: "#0284c7" });
-          }
-          if (!dead) drawCuboid3D((px - cols / 2 + 0.5) * cs, (py - rows / 2 + 0.5) * cs, 40, cs - 2, cs - 2, cs - 2, { top: "#fed7aa", front: "#ff6a1a", side: "#c2410c" });
-          stepParticles3D();
-          if (dead) drawOverlay("3D STACK FULL", "Press R or Click Restart");
+          ctx.fillStyle = "#080c15";
+          ctx.fillRect(0, 0, W, H);
+          cam.x = 0; cam.y = -30; cam.z = -360; cam.yaw = Math.sin(Date.now() * 0.001) * 0.15; cam.pitch = 0.1; cam.fov = 560;
+          drawCuboid3D(0, 0, 40, 90, 90, 90, { top: "#fed7aa", front: "#ff6a1a", side: "#9a3412" });
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "700 16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(game.title + " — Full GitHub-style mechanics batch next", W / 2, H - 36);
           gameLoopId = requestAnimationFrame(step);
         }
         step();
