@@ -16,8 +16,6 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #a855f7;
-      --accent-3: #22c55e;
-      --danger: #f43f5e;
       --radius: 16px;
       --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
     }
@@ -33,7 +31,6 @@
       background:
         radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
         radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 38%),
-        radial-gradient(circle at 50% 100%, rgba(34, 197, 94, 0.08), transparent 45%),
         var(--bg);
       color: var(--text);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -41,13 +38,12 @@
       overflow-x: hidden;
     }
 
-    /* Header */
     .topbar {
       position: sticky;
       top: 0;
       z-index: 30;
       backdrop-filter: blur(14px);
-      background: rgba(7, 9, 15, 0.82);
+      background: rgba(7, 9, 15, 0.85);
       border-bottom: 1px solid var(--border);
     }
 
@@ -67,31 +63,24 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      user-select: none;
     }
 
     .brand-badge {
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       display: grid;
       place-items: center;
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
-      flex-shrink: 0;
+      color: #04101d;
+      font-weight: 900;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 800;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-    }
-
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      letter-spacing: 0.04em;
     }
 
     .hud-pills {
@@ -105,71 +94,27 @@
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.85rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text);
+      padding: 6px 13px;
+      font-size: 0.84rem;
     }
 
     .pill strong {
       color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--bg-elev);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 9px 14px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-    }
-
-    .btn:hover {
-      border-color: var(--border-glow);
-      background: var(--card-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent), #0284c7);
-      border-color: transparent;
-      color: #04101d;
-      font-weight: 700;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-      border-color: transparent;
     }
 
     .container {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 24px 20px 64px;
+      padding: 22px 20px 60px;
     }
 
-    /* Active Stage */
     .stage-panel {
-      background: linear-gradient(180deg, rgba(18, 24, 41, 0.95), rgba(11, 15, 26, 0.98));
+      background: var(--bg-elev);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px;
+      border-radius: 20px;
+      padding: 16px;
       box-shadow: var(--shadow);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
 
     .stage-header {
@@ -178,32 +123,12 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .active-game-meta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
+      margin-bottom: 12px;
     }
 
     .active-game-name {
-      font-size: 1.25rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      letter-spacing: 0.02em;
-    }
-
-    .tag {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.3);
     }
 
     .stage-controls {
@@ -213,19 +138,21 @@
       flex-wrap: wrap;
     }
 
-    .select-compact {
-      background: var(--bg-elev);
+    .select-compact, .btn {
+      background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 8px 12px;
       font-size: 0.85rem;
+      font-weight: 600;
       cursor: pointer;
-      outline: none;
     }
 
-    .select-compact:focus {
-      border-color: var(--accent);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #04101d;
+      border: none;
     }
 
     .canvas-shell {
@@ -234,6 +161,358 @@
       max-width: 960px;
       aspect-ratio: 800 / 500;
       margin: 0 auto;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #0305
+      background: #030509;
+      border: 1px solid var(--border);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .status-line {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+      min-width: 210px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .game-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      background: var(--card-hover);
+      border-color: var(--border-glow);
+    }
+
+    .game-card.active {
+      border-color: var(--accent);
+    }
+
+    .icon-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    .card-slug {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    @media (max-width: 640px) {
+      .games-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="topBtn">
+        <div class="brand-badge">LG</div>
+        <div class="brand-title">Loop Games</div>
+      </div>
+      <div class="hud-pills">
+        <div class="pill">Score: <strong id="scoreVal">0</strong></div>
+        <div class="pill">Best: <strong id="bestVal">0</strong></div>
+        <div class="pill">Games: <strong id="countVal">0</strong></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="stage-panel">
+      <div class="stage-header">
+        <div class="active-game-name" id="activeTitle">Loading...</div>
+        <div class="stage-controls">
+          <select id="gameSelect" class="select-compact" aria-label="Select Game"></select>
+          <button class="btn" id="restartBtn" type="button">Restart</button>
+          <button class="btn" id="randomBtn" type="button">Random</button>
+          <button class="btn btn-primary" id="fsBtn" type="button">Fullscreen</button>
+        </div>
+      </div>
+
+      <div class="canvas-shell" id="canvasShell">
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+      </div>
+
+      <div class="status-line">
+        <span id="statusMsg">Select any game card below to play.</span>
+        <span id="slugLabel"></span>
+      </div>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <input id="searchInput" class="search-input" type="search" placeholder="Search games..." />
+        <div class="chips" id="catChips"></div>
+      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
+  </main>
+
+  <script src="games.js"></script>
+  <script>
+    (function () {
+      const registry = window.LoopGamesRegistry || window.Reg || {};
+      const slugs = Object.keys(registry);
+
+      const canvas = document.getElementById("gameCanvas");
+      const canvasShell = document.getElementById("canvasShell");
+      const gameSelect = document.getElementById("gameSelect");
+      const gamesGrid = document.getElementById("gamesGrid");
+      const catChips = document.getElementById("catChips");
+      const searchInput = document.getElementById("searchInput");
+
+      const scoreVal = document.getElementById("scoreVal");
+      const bestVal = document.getElementById("bestVal");
+      const countVal = document.getElementById("countVal");
+      const activeTitle = document.getElementById("activeTitle");
+      const statusMsg = document.getElementById("statusMsg");
+      const slugLabel = document.getElementById("slugLabel");
+
+      let currentSlug = null;
+      let cleanupFn = null;
+      let activeCat = "All";
+      let searchTerm = "";
+      let best = Number(localStorage.getItem("loopgames_best") || 0);
+
+      bestVal.textContent = best;
+      countVal.textContent = slugs.length;
+
+      function titleFromSlug(slug) {
+        return slug
+          .split("-")
+          .map((w) => (w.toLowerCase() === "3d" ? "3D" : w.charAt(0).toUpperCase() + w.slice(1)))
+          .join(" ");
+      }
+
+      function catFromSlug(slug) {
+        const s = slug.toLowerCase();
+        if (s.includes("pong") || s.includes("brick") || s.includes("ball") || s.includes("golf") || s.includes("hoop")) {
+          return "Arcade";
+        }
+        if (s.includes("slope") || s.includes("rush") || s.includes("run") || s.includes("drift") || s.includes("dash")) {
+          return "Speed";
+        }
+        if (s.includes("shoot") || s.includes("blast") || s.includes("arena") || s.includes("hull") || s.includes("space")) {
+          return "Action";
+        }
+        return "3D";
+      }
+
+      function setScore(n) {
+        const v = Number(n) || 0;
+        scoreVal.textContent = v;
+        if (v > best) {
+          best = v;
+          bestVal.textContent = best;
+          localStorage.setItem("loopgames_best", String(best));
+        }
+      }
+
+      function startGame(slug) {
+        if (!slug || !registry[slug]) {
+          statusMsg.textContent = "Game not found in registry.";
+          return;
+        }
+        if (typeof cleanupFn === "function") {
+          try { cleanupFn(); } catch (_) {}
+          cleanupFn = null;
+        }
+
+        const ctx = canvas.getContext("2d");
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#030509";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        setScore(0);
+        currentSlug = slug;
+        gameSelect.value = slug;
+        activeTitle.textContent = titleFromSlug(slug);
+        slugLabel.textContent = slug;
+        statusMsg.textContent = `Running ${titleFromSlug(slug)}`;
+
+        gamesGrid.querySelectorAll(".game-card").forEach((el) => {
+          el.classList.toggle("active", el.dataset.slug === slug);
+        });
+
+        try {
+          const res = registry[slug]({ canvas, reportScore: setScore });
+          if (typeof res === "function") cleanupFn = res;
+        } catch (err) {
+          statusMsg.textContent = `Error: ${err.message}`;
+        }
+      }
+
+      function buildChips() {
+        const cats = ["All", ...new Set(slugs.map(catFromSlug))];
+        catChips.innerHTML = "";
+        cats.forEach((c) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (c === activeCat ? " active" : "");
+          btn.textContent = c;
+          btn.onclick = () => {
+            activeCat = c;
+            buildChips();
+            renderCards();
+          };
+          catChips.appendChild(btn);
+        });
+      }
+
+      function renderCards() {
+        const q = searchTerm.trim().toLowerCase();
+        const list = slugs.filter((s) => {
+          const okCat = activeCat === "All" || catFromSlug(s) === activeCat;
+          const okQ = !q || s.toLowerCase().includes(q) || titleFromSlug(s).toLowerCase().includes(q);
+          return okCat && okQ;
+        });
+
+        gamesGrid.innerHTML = "";
+        list.forEach((slug, i) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-card" + (slug === currentSlug ? " active" : "");
+          card.dataset.slug = slug;
+          card.innerHTML = `
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div class="icon-badge">#${i + 1}</div>
+                <span class="card-slug">${catFromSlug(slug)}</span>
+              </div>
+              <div class="card-title">${titleFromSlug(slug)}</div>
+              <div class="card-slug">${slug}</div>
+            </div>
+          `;
+          card.onclick = () => {
+            startGame(slug);
+            canvasShell.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          };
+          gamesGrid.appendChild(card);
+        });
+      }
+
+      gameSelect.innerHTML = "";
+      slugs.forEach((slug) => {
+        const opt = document.createElement("option");
+        opt.value = slug;
+        opt.textContent = titleFromSlug(slug);
+        gameSelect.appendChild(opt);
+      });
+
+      gameSelect.onchange = (e) => startGame(e.target.value);
+      document.getElementById("restartBtn").onclick = () => currentSlug && startGame(currentSlug);
+      document.getElementById("randomBtn").onclick = () => {
+        if (!slugs.length) return;
+        startGame(slugs[Math.floor(Math.random() * slugs.length)]);
+      };
+      document.getElementById("fsBtn").onclick = async () => {
+        try {
+          if (!document.fullscreenElement) await canvasShell.requestFullscreen();
+          else await document.exitFullscreen();
+        } catch (_) {}
+      };
+      document.getElementById("topBtn").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      searchInput.oninput = (e) => {
+        searchTerm = e.target.value;
+        renderCards();
+      };
+
+      buildChips();
+      renderCards();
+
+      if (slugs.length) {
+        startGame(slugs[0]);
+      } else {
+        statusMsg.textContent = "No games registered in games.js yet.";
+      }
+    })();
+  </script>
+</body>
+</html>
