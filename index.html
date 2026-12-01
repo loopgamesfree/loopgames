@@ -3,117 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>3D Loop Games</title>
+  <title>LOOP GAMES — 3D Arcade Portal</title>
   <style>
-    body {
+    :root {
+      --bg: #07090f;
+      --bg-elev: #0e1320;
+      --card: #121829;
+      --card-hover: #182138;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.55);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #a855f7;
+      --accent-3: #22c55e;
+      --danger: #f43f5e;
+      --radius: 16px;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      background: #030712;
-      color: #e2e8f0;
-      font-family: sans-serif;
+      padding: 0;
     }
-    .hud {
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(34, 197, 94, 0.08), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      background: rgba(7, 9, 15, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 20px;
       display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
       gap: 14px;
-      align-items: center;
     }
-    select, button {
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: 1px solid #334155;
-      background: #0f172a;
-      color: #f8fafc;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .hud-pills {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+
+    .pill strong {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
-    }
-    canvas {
-      border: 1px solid #1e293b;
-      border-radius: 8px;
-      background: #000;
-      max-width: 100%;
-    }
-  </style>
-</head>
-<body>
-  <div class="hud">
-    <label for="gameSelect">Game:</label>
-    <select id="gameSelect"></select>
-    <div>Score: <span id="scoreVal">0</span></div>
-  </div>
-
-  <canvas id="gameCanvas" width="800" height="500"></canvas>
-
-  <!-- Change "games.js" to match your actual JS filename -->
-  <script src="games.js"></script>
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const select = document.getElementById("gameSelect");
-    const scoreEl = document.getElementById("scoreVal");
-
-    let cleanupCurrentGame = null;
-
-    function reportScore(score) {
-      scoreEl.textContent = score;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
 
-    // Simple Web Audio beep/thud/chime helper so playSfx works out of the box
-    let audioCtx = null;
-    function playSfx(type) {
-      try {
-        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        if (type === "score") {
-          osc.frequency.setValueAtTime(660, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(990, audioCtx.currentTime + 0.09);
-        } else if (type === "hit") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(170, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(55, audioCtx.currentTime + 0.18);
-        } else {
-          osc.frequency.setValueAtTime(420, audioCtx.currentTime);
-        }
-
-        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.14);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.15);
-      } catch (_) {}
+    .btn:hover {
+      border-color: var(--border-glow);
+      background: var(--card-hover);
+      transform: translateY(-1px);
     }
 
-    function startGame(slug) {
-      if (typeof cleanupCurrentGame === "function") {
-        cleanupCurrentGame();
-        cleanupCurrentGame = null;
-      }
-      reportScore(0);
-      const eng = window.createEngine3D(canvas, reportScore, playSfx);
-      const factory = window.LoopGamesRegistry && window.LoopGamesRegistry[slug];
-      if (typeof factory === "function") {
-        cleanupCurrentGame = factory(eng);
-      }
+    .btn:active {
+      transform: translateY(0);
     }
 
-    const slugs = Object.keys(window.LoopGamesRegistry || {});
-    slugs.forEach((slug) => {
-      const opt = document.createElement("option");
-      opt.value = slug;
-      opt.textContent = slug;
-      select.appendChild(opt);
-    });
-
-    select.addEventListener("change", () => startGame(select.value));
-    if (slugs.length > 0) {
-      startGame(slugs[0]);
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      border-color: transparent;
+      color: #04101d;
+      font-weight: 700;
     }
-  </script>
-</body>
-</html>
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      border-color: transparent;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Active Stage */
+    .stage-panel {
+      background: linear-gradient(180deg, rgba(18, 24, 41, 0.95), rgba(11, 15, 26, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .active-game-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .active-game-name {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .stage-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .select-compact {
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .select-compact:focus {
+      border-color: var(--accent);
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 800 / 500;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #0305
