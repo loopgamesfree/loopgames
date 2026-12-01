@@ -372,7 +372,7 @@
   <main class="main-wrap">
     <div class="subbar">
       <div class="breadcrumb" id="breadcrumbText">
-        Home &gt; Play <strong>29</strong> instant PC browser games on <strong>LoopGames</strong> — zero ads, instant play.
+        Home &gt; Play <strong>29</strong> instant 3D PC browser games on <strong>LoopGames</strong> — zero ads, instant play.
       </div>
       <div class="score-summary">
         <span id="scoreSummaryText">0 / 29 High Scores</span>
@@ -383,7 +383,7 @@
     <section class="games-grid" id="gamesGrid"></section>
 
     <footer class="footer">
-      <div>LoopGames — 29 Self-Contained PC Arcade, Puzzle &amp; Sports Games</div>
+      <div>LoopGames — 29 Self-Contained 3D PC Arcade, Puzzle &amp; Sports Games</div>
       <div>Shortcuts: <strong>R</strong> to Restart &bull; <strong>Esc</strong> to Return to Lobby</div>
     </footer>
   </main>
@@ -449,16 +449,16 @@
       { id: "fruit-slash", title: "Fruit Slash", img: "./IMG_5056.png", cat: "Arcade", feeds: ["new"], controls: "Hold and drag mouse/finger to slice targets" },
       { id: "vampire-horde", title: "Vampire Horde", img: "./IMG_5057.jpeg", cat: "Arcade", feeds: ["new", "exclusive"], controls: "WASD or Arrow Keys to move; auto-blaster fires" },
       { id: "angry-slingshot", title: "Angry Slingshot", img: "./IMG_5058.webp", cat: "Puzzle", feeds: ["best"], controls: "Click and drag back from the slingshot, then release" },
-      { id: "block-blast", title: "Block Blast!", img: "./IMG_5059.png", cat: "Puzzle", feeds: ["hot", "new"], controls: "Click a piece tray slot, then click board or press 1-3 + grid" },
+      { id: "block-blast", title: "Block Blast!", img: "./IMG_5059.png", cat: "Puzzle", feeds: ["hot", "new"], controls: "Click board to place block & clear rows/cols" },
       { id: "suika-fruit-merge", title: "Suika Fruit Merge", img: "./IMG_5060.jpeg", cat: "Puzzle", feeds: ["new", "hot"], controls: "Move mouse to aim, Click or Space to drop" },
       { id: "dino-run-3d", title: "Dino Run 3D", img: "./IMG_5061.jpeg", cat: "Arcade", feeds: ["best"], controls: "Space / Up to jump, Down to duck" },
-      { id: "ball-sort-puzzle", title: "Ball Sort Puzzle", img: "./IMG_5062.png", cat: "Puzzle", feeds: ["new"], controls: "Click one tube to pick top ball, click another tube to pour" },
+      { id: "ball-sort-puzzle", title: "Ball Sort Puzzle", img: "./IMG_5062.png", cat: "Puzzle", feeds: ["new"], controls: "Click a tube to pick/pour matching balls" },
       { id: "2048-merge", title: "2048 Merge", img: "./IMG_5063.png", cat: "Puzzle", feeds: ["best"], controls: "Arrow Keys or WASD to slide and merge tiles" },
       { id: "retro-bowl-kick", title: "Retro Bowl Kick", img: "./IMG_5065.png", cat: "Sports", feeds: ["hot", "exclusive"], controls: "Click and drag upward to aim & power kick, release" },
       { id: "cookie-clicker", title: "Cookie Clicker", img: "./IMG_5066.jpeg", cat: "Puzzle", feeds: ["best"], controls: "Click the core to earn points; press 1, 2, or 3 to buy upgrades" },
       { id: "papas-burger-rush", title: "Papa's Burger Rush", img: "./IMG_5067.jpeg", cat: "Puzzle", feeds: ["new"], controls: "Press 1 (Bun), 2 (Patty), 3 (Cheese), 4 (Top Bun) or click" },
       { id: "minesweeper-pro", title: "Minesweeper Pro", img: "./IMG_5068.png", cat: "Puzzle", feeds: ["best"], controls: "Left-Click to reveal, Right-Click (or F key) to flag" },
-      { id: "tetris-blitz", title: "Tetris Blitz", img: "./IMG_5069.png", cat: "Puzzle", feeds: ["hot", "best"], controls: "Left / Right to move, Up / W to rotate, Down to soft drop, Space hard drop" }
+      { id: "tetris-blitz", title: "Tetris Blitz", img: "./IMG_5069.png", cat: "Puzzle", feeds: ["hot", "best"], controls: "Left / Right to move, Up / W to rotate, Down soft drop, Space hard drop" }
     ];
 
     const STORAGE_SCORES_KEY = "loopgames_scores_v1";
@@ -516,20 +516,14 @@
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     function saveJson(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
     }
 
-    function getBest(id) {
-      return Number(highScores[id] || 0);
-    }
+    function getBest(id) { return Number(highScores[id] || 0); }
 
     function reportScore(scoreVal) {
       currentScore = Math.max(0, Math.floor(scoreVal));
@@ -543,12 +537,12 @@
     }
 
     function updateScoreSummary() {
-      const beaten = GAMES.filter(function(g) { return getBest(g.id) > 0; }).length;
+      const beaten = GAMES.filter((g) => getBest(g.id) > 0).length;
       document.getElementById("scoreSummaryText").textContent = beaten + " / " + GAMES.length + " High Scores";
     }
 
     function getFilteredGames() {
-      return GAMES.filter(function(g) {
+      return GAMES.filter((g) => {
         if (activeCat && g.cat !== activeCat) return false;
         if (!activeCat && activeFeed !== "all" && g.feeds.indexOf(activeFeed) === -1) return false;
         if (searchQuery.trim()) {
@@ -560,30 +554,23 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
+    function escapeAttr(str) { return escapeHtml(str).replace(/'/g, "&#39;"); }
 
     function renderGrid() {
       const grid = document.getElementById("gamesGrid");
       const list = getFilteredGames();
       const label = activeCat ? activeCat : (activeFeed === "all" ? "All Games" : activeFeed.toUpperCase());
-      document.getElementById("breadcrumbText").innerHTML =
-        "Home &gt; <strong>" + label + "</strong> (" + list.length + " games) — zero ads, instant play.";
+      document.getElementById("breadcrumbText").innerHTML = "Home &gt; <strong>" + label + "</strong> (" + list.length + " 3D games) — zero ads, instant play.";
 
       if (!list.length) {
         grid.innerHTML = '<div class="empty-state">No games matched your filter or search.</div>';
         return;
       }
 
-      grid.innerHTML = list.map(function(g) {
+      grid.innerHTML = list.map((g) => {
         const best = getBest(g.id);
         const badge = g.feeds.indexOf("exclusive") !== -1 ? "Exclusive" : (g.feeds.indexOf("new") !== -1 ? "New" : (g.feeds.indexOf("hot") !== -1 ? "Hot" : ""));
         const imgSrc = prefs.showIcons ? g.img : BLANK_FALLBACK;
@@ -596,58 +583,47 @@
             '</div>' +
             '<div class="card-footer">' +
               '<div class="game-title">' + escapeHtml(g.title) + '</div>' +
-              '<div class="game-meta"><span>' + g.cat + '</span><span>Play</span></div>' +
+              '<div class="game-meta"><span>' + g.cat + ' • 3D</span><span>Play</span></div>' +
             '</div>' +
           '</button>'
         );
       }).join("");
 
-      grid.querySelectorAll(".game-card").forEach(function(card) {
-        card.addEventListener("click", function() { openGame(card.dataset.id); });
+      grid.querySelectorAll(".game-card").forEach((card) => {
+        card.addEventListener("click", () => openGame(card.dataset.id));
       });
     }
 
     function renderSideRail(currentId) {
       const rail = document.getElementById("railList");
-      const picks = GAMES.filter(function(g) { return g.id !== currentId; }).slice(0, 10);
-      rail.innerHTML = picks.map(function(g) {
-        return (
-          '<button class="rail-item" data-id="' + g.id + '">' +
-            '<img src="' + (prefs.showIcons ? g.img : BLANK_FALLBACK) + '" alt="' + escapeAttr(g.title) + '" onerror="this.onerror=null;this.src=\'' + BLANK_FALLBACK + '\';" />' +
-            '<div>' +
-              '<div class="rail-item-name">' + escapeHtml(g.title) + '</div>' +
-              '<div class="rail-item-cat">' + g.cat + '</div>' +
-            '</div>' +
-          '</button>'
-        );
-      }).join("");
+      const picks = GAMES.filter((g) => g.id !== currentId).slice(0, 10);
+      rail.innerHTML = picks.map((g) => (
+        '<button class="rail-item" data-id="' + g.id + '">' +
+          '<img src="' + (prefs.showIcons ? g.img : BLANK_FALLBACK) + '" alt="' + escapeAttr(g.title) + '" onerror="this.onerror=null;this.src=\'' + BLANK_FALLBACK + '\';" />' +
+          '<div><div class="rail-item-name">' + escapeHtml(g.title) + '</div><div class="rail-item-cat">' + g.cat + ' • 3D</div></div>' +
+        '</button>'
+      )).join("");
 
-      rail.querySelectorAll(".rail-item").forEach(function(item) {
-        item.addEventListener("click", function() { openGame(item.dataset.id); });
+      rail.querySelectorAll(".rail-item").forEach((item) => {
+        item.addEventListener("click", () => openGame(item.dataset.id));
       });
     }
 
     function stopCurrentGame() {
-      if (gameLoopId) {
-        cancelAnimationFrame(gameLoopId);
-        gameLoopId = null;
-      }
-      if (typeof activeCleanup === "function") {
-        activeCleanup();
-        activeCleanup = null;
-      }
+      if (gameLoopId) { cancelAnimationFrame(gameLoopId); gameLoopId = null; }
+      if (typeof activeCleanup === "function") { activeCleanup(); activeCleanup = null; }
     }
 
     function openGame(gameId) {
-      const game = GAMES.find(function(g) { return g.id === gameId; });
+      const game = GAMES.find((g) => g.id === gameId);
       if (!game) return;
       activeGame = game;
       currentScore = 0;
 
-      document.getElementById("modalTitle").textContent = game.title;
-      document.getElementById("modalSubtitle").textContent = game.cat + " • LoopGames";
+      document.getElementById("modalTitle").textContent = game.title + " 3D";
+      document.getElementById("modalSubtitle").textContent = game.cat + " • LoopGames 3D";
       const modalIcon = document.getElementById("modalIcon");
-      modalIcon.onerror = function() { modalIcon.onerror = null; modalIcon.src = BLANK_FALLBACK; };
+      modalIcon.onerror = () => { modalIcon.onerror = null; modalIcon.src = BLANK_FALLBACK; };
       modalIcon.src = prefs.showIcons ? game.img : BLANK_FALLBACK;
       document.getElementById("controlsHint").textContent = game.controls;
       document.getElementById("hudScore").textContent = "0";
@@ -680,1560 +656,1222 @@
         reportScore(localScore);
       }
 
-      const keys = {};
-      const onKeyDown = function(e) {
-        keys[e.key.toLowerCase()] = true;
-        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(e.key.toLowerCase()) !== -1) {
-          e.preventDefault();
+      function drawOverlay(title, sub) {
+        ctx.fillStyle = "rgba(3,6,14,0.78)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.shadowColor = "#38bdf8";
+        ctx.shadowBlur = 16;
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, W / 2, H / 2 - 12);
+        ctx.restore();
+        ctx.font = "15px sans-serif";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.textAlign = "center";
+        ctx.fillText(sub || "Press R or Click Restart to play again", W / 2, H / 2 + 22);
+      }
+
+      // Shared 3D rendering helpers (extruded blocks, shaded orbs, cylinders, perspective grids)
+      function box3D(x, y, w, h, d, topCol, frontCol, sideCol) {
+        const dx = d * 0.72, dy = -d * 0.52;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + dx, y + dy);
+        ctx.lineTo(x + w + dx, y + dy);
+        ctx.lineTo(x + w, y);
+        ctx.closePath();
+        ctx.fillStyle = topCol;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w, y);
+        ctx.lineTo(x + w + dx, y + dy);
+        ctx.lineTo(x + w + dx, y + h + dy);
+        ctx.lineTo(x + w, y + h);
+        ctx.closePath();
+        ctx.fillStyle = sideCol;
+        ctx.fill();
+
+        ctx.fillStyle = frontCol;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+      }
+
+      function orb3D(cx, cy, r, hiCol, midCol, shCol, glowCol) {
+        ctx.save();
+        if (glowCol) { ctx.shadowColor = glowCol; ctx.shadowBlur = 12; }
+        const g = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r);
+        g.addColorStop(0, hiCol);
+        g.addColorStop(0.55, midCol);
+        g.addColorStop(1, shCol);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function cyl3D(cx, topY, rx, ry, h, sideCol, topCol, strokeCol) {
+        ctx.fillStyle = sideCol;
+        ctx.beginPath();
+        ctx.ellipse(cx, topY + h, rx, ry, 0, 0, Math.PI);
+        ctx.lineTo(cx - rx, topY);
+        ctx.ellipse(cx, topY, rx, ry, 0, Math.PI, 0, true);
+        ctx.closePath();
+        ctx.fill();
+        if (strokeCol) { ctx.strokeStyle = strokeCol; ctx.lineWidth = 1.5; ctx.stroke(); }
+
+        ctx.fillStyle = topCol;
+        ctx.beginPath();
+        ctx.ellipse(cx, topY, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (strokeCol) ctx.stroke();
+      }
+
+      function draw3DFloorGrid(yStart, yEnd, scroll, lineCol) {
+        const g = ctx.createLinearGradient(0, yStart, 0, yEnd);
+        g.addColorStop(0, "#101b36");
+        g.addColorStop(1, "#050811");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, yStart, W, yEnd - yStart);
+
+        ctx.strokeStyle = lineCol || "rgba(56,189,248,0.2)";
+        ctx.lineWidth = 1.2;
+        const step = 48;
+        const off = scroll % step;
+        for (let x = -off; x < W + step; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, yStart);
+          ctx.lineTo(x - (W / 2 - x) * 0.15, yEnd);
+          ctx.stroke();
         }
+        for (let r = 1; r <= 4; r++) {
+          const p = (r / 4) * (r / 4);
+          const y = yStart + (yEnd - yStart) * p;
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+      }
+
+      const keys = {};
+      const onKeyDown = (e) => {
+        keys[e.key.toLowerCase()] = true;
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].indexOf(e.key.toLowerCase()) !== -1) e.preventDefault();
       };
-      const onKeyUp = function(e) { keys[e.key.toLowerCase()] = false; };
+      const onKeyUp = (e) => { keys[e.key.toLowerCase()] = false; };
       window.addEventListener("keydown", onKeyDown);
       window.addEventListener("keyup", onKeyUp);
 
       let extraCleanup = null;
-      activeCleanup = function() {
+      activeCleanup = () => {
         window.removeEventListener("keydown", onKeyDown);
         window.removeEventListener("keyup", onKeyUp);
         if (typeof extraCleanup === "function") extraCleanup();
       };
 
-      function runLaneDodger(opts) {
-        let playerX = W / 2;
-        const playerY = H - 70;
-        let vx = 0;
-        let speed = opts.baseSpeed || 5.2;
-        let obstacles = [];
-        let orbs = [];
-        let frame = 0;
-        let dead = false;
+      const registerRestart = (fn) => {
+        const h = (e) => { if (!e.repeat && e.key.toLowerCase() === "r") fn(); };
+        window.addEventListener("keydown", h);
+        const prev = extraCleanup;
+        extraCleanup = () => { window.removeEventListener("keydown", h); if (prev) prev(); };
+      };
 
-        function reset() {
-          playerX = W / 2;
-          vx = 0;
-          speed = opts.baseSpeed || 5.2;
-          obstacles = [];
-          orbs = [];
-          frame = 0;
-          dead = false;
-          localScore = 0;
-          reportScore(0);
-        }
-
-        function step() {
-          frame++;
-          ctx.fillStyle = opts.bg || "#10141c";
-          ctx.fillRect(0, 0, W, H);
-
-          const roadLeft = W * 0.22;
-          const roadRight = W * 0.78;
-          ctx.strokeStyle = opts.track || "#263042";
-          ctx.lineWidth = 2;
-          ctx.strokeRect(roadLeft, 0, roadRight - roadLeft, H);
-
-          const scroll = (frame * speed) % 48;
-          for (let y = scroll - 48; y < H; y += 48) {
-            ctx.beginPath();
-            ctx.moveTo(W * 0.406, y);
-            ctx.lineTo(W * 0.406, y + 24);
-            ctx.moveTo(W * 0.593, y);
-            ctx.lineTo(W * 0.593, y + 24);
-            ctx.stroke();
-          }
-
-          if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) vx -= 0.9;
-            if (keys["arrowright"] || keys["d"]) vx += 0.9;
-            vx *= 0.84;
-            playerX += vx;
-            playerX = Math.max(roadLeft + 22, Math.min(roadRight - 22, playerX));
-
-            speed += 0.0018;
-            if (frame % 10 === 0) addPoints(1);
-
-            if (frame % Math.max(26, Math.floor(56 - speed * 2)) === 0) {
-              const bw = 46 + Math.random() * 48;
-              const bx = roadLeft + 10 + Math.random() * (roadRight - roadLeft - bw - 20);
-              obstacles.push({ x: bx, y: -28, w: bw, h: 22 });
-            }
-            if (frame % 75 === 0) {
-              orbs.push({ x: roadLeft + 28 + Math.random() * (roadRight - roadLeft - 56), y: -20, r: 10 });
-            }
-          }
-
-          for (let i = orbs.length - 1; i >= 0; i--) {
-            const o = orbs[i];
-            o.y += speed;
-            ctx.fillStyle = "#38bdf8";
-            ctx.beginPath();
-            ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2);
-            ctx.fill();
-            if (!dead && Math.hypot(o.x - playerX, o.y - playerY) < o.r + 18) {
-              playSfx("score");
-              addPoints(15);
-              orbs.splice(i, 1);
-            } else if (o.y > H + 30) {
-              orbs.splice(i, 1);
-            }
-          }
-
-          for (let i = obstacles.length - 1; i >= 0; i--) {
-            const ob = obstacles[i];
-            ob.y += speed;
-            ctx.fillStyle = opts.hazard || "#ef4444";
-            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-            if (!dead && playerX + 14 > ob.x && playerX - 14 < ob.x + ob.w && playerY + 14 > ob.y && playerY - 14 < ob.y + ob.h) {
-              dead = true;
-              playSfx("hit");
-            }
-            if (ob.y > H + 40) obstacles.splice(i, 1);
-          }
-
-          ctx.fillStyle = opts.player || "#22c55e";
-          ctx.beginPath();
-          ctx.arc(playerX, playerY, 16, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0,0,0,0.68)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("RUN OVER", W / 2, H / 2 - 10);
-            ctx.font = "16px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Press R or Click Restart to run again", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(step);
-        }
-
-        const onRestartKey = function(e) { if (e.key.toLowerCase() === "r") reset(); };
-        window.addEventListener("keydown", onRestartKey);
-        extraCleanup = function() { window.removeEventListener("keydown", onRestartKey); };
-        step();
-      }
-
-      function runSideScroller(opts) {
-        const groundY = H - 70;
-        const px = 130;
-        let py = groundY - 22;
-        let vy = 0;
-        let jumping = false;
-        let obstacles = [];
-        let frame = 0;
-        let dead = false;
-
-        function jump() {
-          if (dead) { reset(); return; }
-          if (!jumping) {
-            vy = opts.jumpVel || -12.5;
-            jumping = true;
-            playSfx("blip");
-          }
-        }
-
-        function reset() {
-          py = groundY - 22;
-          vy = 0;
-          jumping = false;
-          obstacles = [];
-          frame = 0;
-          dead = false;
-          localScore = 0;
-          reportScore(0);
-        }
-
-        const onAction = function(e) {
-          if (e.type === "keydown" && [" ", "w", "arrowup"].indexOf(e.key.toLowerCase()) !== -1) jump();
-          if (e.type === "keydown" && e.key.toLowerCase() === "r") reset();
-        };
-        const onCanvasClick = function() { jump(); };
-
-        window.addEventListener("keydown", onAction);
-        canvas.addEventListener("mousedown", onCanvasClick);
-        extraCleanup = function() {
-          window.removeEventListener("keydown", onAction);
-          canvas.removeEventListener("mousedown", onCanvasClick);
-        };
-
-        reset();
-        function step() {
-          frame++;
-          ctx.fillStyle = opts.bg || "#121622";
-          ctx.fillRect(0, 0, W, H);
-
-          ctx.fillStyle = "#252c3b";
-          ctx.fillRect(0, groundY, W, H - groundY);
-
-          if (!dead) {
-            vy += opts.gravity || 0.62;
-            py += vy;
-            if (py >= groundY - 22) {
-              py = groundY - 22;
-              vy = 0;
-              jumping = false;
-            }
-            if (frame % 12 === 0) addPoints(1);
-
-            if (frame % Math.max(58, 95 - Math.floor(frame / 180)) === 0) {
-              const h = 28 + Math.random() * 24;
-              obstacles.push({ x: W + 20, y: groundY - h, w: 26, h: h, passed: false });
-            }
-          }
-
-          for (let i = obstacles.length - 1; i >= 0; i--) {
-            const ob = obstacles[i];
-            if (!dead) ob.x -= (opts.speed || 6.2) + Math.min(4, frame / 900);
-            ctx.fillStyle = opts.hazard || "#f43f5e";
-            ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
-
-            if (!dead && px + 18 > ob.x && px - 18 < ob.x + ob.w && py + 22 > ob.y) {
-              dead = true;
-              playSfx("hit");
-            }
-            if (!ob.passed && ob.x + ob.w < px) {
-              ob.passed = true;
-              playSfx("score");
-              addPoints(5);
-            }
-            if (ob.x < -50) obstacles.splice(i, 1);
-          }
-
-          ctx.fillStyle = opts.player || "#facc15";
-          ctx.fillRect(px - 18, py - 22, 36, 36);
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0,0,0,0.68)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#fff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("CRASHED", W / 2, H / 2 - 10);
-            ctx.font = "16px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Click or Press Space / R to retry", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(step);
-        }
-        step();
-      }
-
+      // 1. SLOPE BALL 3D
       if (game.id === "slope-ball") {
-        let ballX = W / 2;
-        const ballY = H - 84;
-        let vx = 0;
-        let speed = 6.2;
-        let blocks = [];
-        let ramps = [];
-        let trail = [];
-        let spinAngle = 0;
-        let frame = 0;
-        let dead = false;
-        let deathReason = "OFF THE SLOPE";
-        let airZ = 0;
-        let vz = 0;
-        let lastSpawnFrame = -999;
-
-        function resetSlope() {
-          ballX = W / 2;
-          vx = 0;
-          speed = 6.2;
-          blocks = [];
-          ramps = [];
-          trail = [];
-          spinAngle = 0;
-          frame = 0;
-          dead = false;
-          deathReason = "OFF THE SLOPE";
-          airZ = 0;
-          vz = 0;
-          lastSpawnFrame = -999;
-          localScore = 0;
-          reportScore(0);
-        }
-
-        const onSlopeKey = function(e) {
-          if (e.key.toLowerCase() === "r") resetSlope();
-        };
-        window.addEventListener("keydown", onSlopeKey);
-        extraCleanup = function() { window.removeEventListener("keydown", onSlopeKey); };
-
-        function draw3DBox(cx, y, w, h, depthY, topColor, frontColor, sideColor) {
-          const left = cx - w / 2;
-          const right = cx + w / 2;
-          const topY = y - h - depthY;
-
-          ctx.fillStyle = frontColor;
-          ctx.fillRect(left, y - h, w, h);
-
-          ctx.fillStyle = topColor;
-          ctx.beginPath();
-          ctx.moveTo(left, y - h);
-          ctx.lineTo(left + w * 0.08, topY);
-          ctx.lineTo(right - w * 0.08, topY);
-          ctx.lineTo(right, y - h);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = sideColor;
-          ctx.beginPath();
-          ctx.moveTo(right, y - h);
-          ctx.lineTo(right - w * 0.08, topY);
-          ctx.lineTo(right - w * 0.08, topY + h);
-          ctx.lineTo(right, y);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.strokeStyle = "rgba(255,255,255,0.18)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(left, y - h, w, h);
-        }
-
-        function stepSlope() {
+        let ballX = W / 2, vx = 0, speed = 6.2, blocks = [], ramps = [], airZ = 0, vz = 0, frame = 0, dead = false, lastSpawn = -99, spin = 0;
+        const ballY = H - 84, topHalf = 92, botHalf = 290, horY = 76;
+        function reset() { ballX = W / 2; vx = 0; speed = 6.2; blocks = []; ramps = []; airZ = 0; vz = 0; frame = 0; dead = false; lastSpawn = -99; spin = 0; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
           frame++;
+          const sky = ctx.createLinearGradient(0, 0, 0, H);
+          sky.addColorStop(0, "#04070d"); sky.addColorStop(0.5, "#0b1628"); sky.addColorStop(1, "#06090f");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-          const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
-          skyGrad.addColorStop(0, "#05070c");
-          skyGrad.addColorStop(0.24, "#0d1624");
-          skyGrad.addColorStop(1, "#07090e");
-          ctx.fillStyle = skyGrad;
-          ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#132236";
+          ctx.beginPath(); ctx.moveTo(W/2-topHalf, horY); ctx.lineTo(W/2+topHalf, horY); ctx.lineTo(W/2+botHalf, H); ctx.lineTo(W/2-botHalf, H); ctx.closePath(); ctx.fill();
 
-          ctx.strokeStyle = "rgba(34, 197, 94, 0.08)";
-          ctx.lineWidth = 1;
-          for (let gx = 40; gx < W; gx += 60) {
-            ctx.beginPath();
-            ctx.moveTo(gx, 0);
-            ctx.lineTo(gx, 95);
-            ctx.stroke();
-          }
-
-          const topHalfW = 92;
-          const botHalfW = 290;
-          const horizonY = 76;
-          const wallHeightTop = 18;
-          const wallHeightBot = 46;
-
-          ctx.fillStyle = "#0b3b22";
-          ctx.beginPath();
-          ctx.moveTo(W / 2 - topHalfW - 14, horizonY - wallHeightTop);
-          ctx.lineTo(W / 2 - topHalfW, horizonY);
-          ctx.lineTo(W / 2 - botHalfW, H);
-          ctx.lineTo(W / 2 - botHalfW - 32, H - wallHeightBot);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = "#082918";
-          ctx.beginPath();
-          ctx.moveTo(W / 2 + topHalfW + 14, horizonY - wallHeightTop);
-          ctx.lineTo(W / 2 + topHalfW, horizonY);
-          ctx.lineTo(W / 2 + botHalfW, H);
-          ctx.lineTo(W / 2 + botHalfW + 32, H - wallHeightBot);
-          ctx.closePath();
-          ctx.fill();
-
-          const trackGrad = ctx.createLinearGradient(0, horizonY, 0, H);
-          trackGrad.addColorStop(0, "#0c131d");
-          trackGrad.addColorStop(0.55, "#142030");
-          trackGrad.addColorStop(1, "#1b2b40");
-          ctx.fillStyle = trackGrad;
-          ctx.beginPath();
-          ctx.moveTo(W / 2 - topHalfW, horizonY);
-          ctx.lineTo(W / 2 + topHalfW, horizonY);
-          ctx.lineTo(W / 2 + botHalfW, H);
-          ctx.lineTo(W / 2 - botHalfW, H);
-          ctx.closePath();
-          ctx.fill();
-
-          const scrollT = ((frame * speed * 0.0038) % 0.25);
+          const sc = (frame * speed * 0.004) % 0.25;
           for (let i = 0; i < 5; i++) {
-            const t = Math.min(1, i * 0.25 + scrollT);
-            const p = t * t;
-            const y = horizonY + (H - horizonY) * p;
-            const halfW = topHalfW + (botHalfW - topHalfW) * p;
-            ctx.strokeStyle = "rgba(56, 189, 248, " + (0.08 + p * 0.22) + ")";
-            ctx.lineWidth = 1 + p * 1.5;
-            ctx.beginPath();
-            ctx.moveTo(W / 2 - halfW, y);
-            ctx.lineTo(W / 2 + halfW, y);
-            ctx.stroke();
+            const p = Math.pow(Math.min(1, i * 0.25 + sc), 2);
+            const y = horY + (H - horY) * p, hw = topHalf + (botHalf - topHalf) * p;
+            ctx.strokeStyle = `rgba(56,189,248,${(0.1 + p*0.25).toFixed(2)})`;
+            ctx.beginPath(); ctx.moveTo(W/2 - hw, y); ctx.lineTo(W/2 + hw, y); ctx.stroke();
           }
 
-          [-0.5, 0, 0.5].forEach(function(offset) {
-            ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(W / 2 + topHalfW * offset, horizonY);
-            ctx.lineTo(W / 2 + botHalfW * offset, H);
-            ctx.stroke();
-          });
-
-          ctx.save();
-          ctx.shadowColor = "#22c55e";
-          ctx.shadowBlur = 12;
-          ctx.strokeStyle = "#4ade80";
-          ctx.lineWidth = 3.5;
-          ctx.beginPath();
-          ctx.moveTo(W / 2 - topHalfW, horizonY);
-          ctx.lineTo(W / 2 - botHalfW, H);
-          ctx.moveTo(W / 2 + topHalfW, horizonY);
-          ctx.lineTo(W / 2 + botHalfW, H);
-          ctx.stroke();
+          ctx.save(); ctx.shadowColor = "#22c55e"; ctx.shadowBlur = 12; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3.5;
+          ctx.beginPath(); ctx.moveTo(W/2-topHalf, horY); ctx.lineTo(W/2-botHalf, H); ctx.moveTo(W/2+topHalf, horY); ctx.lineTo(W/2+botHalf, H); ctx.stroke();
           ctx.restore();
 
-          const radius = 19 + airZ * 0.22;
-          const drawY = ballY - airZ;
-
+          const r = 18 + airZ * 0.2;
           if (!dead) {
             if (keys["arrowleft"] || keys["a"]) vx -= 1.05;
             if (keys["arrowright"] || keys["d"]) vx += 1.05;
-            vx *= 0.85;
-            ballX += vx;
-            spinAngle += (vx * 0.08) + (speed * 0.04);
-
-            if (airZ > 0 || vz > 0) {
-              airZ += vz;
-              vz -= 0.65;
-              if (airZ <= 0) {
-                airZ = 0;
-                vz = 0;
-              }
-            }
-
-            const ballRatio = Math.max(0, Math.min(1, (ballY - horizonY) / (H - horizonY)));
-            const trackHalfAtBall = topHalfW + (botHalfW - topHalfW) * ballRatio;
-            if (Math.abs(ballX - W / 2) > trackHalfAtBall - radius * 0.65) {
-              dead = true;
-              deathReason = "OFF THE SLOPE";
-              playSfx("hit");
-            }
-
-            speed = Math.min(12.2, speed + 0.002);
+            vx *= 0.85; ballX += vx; spin += vx * 0.08 + speed * 0.04;
+            if (airZ > 0 || vz > 0) { airZ += vz; vz -= 0.65; if (airZ <= 0) { airZ = 0; vz = 0; } }
+            const halfAtBall = topHalf + (botHalf - topHalf) * ((ballY - horY) / (H - horY));
+            if (Math.abs(ballX - W / 2) > halfAtBall - r * 0.65) { dead = true; playSfx("hit"); }
+            speed = Math.min(12, speed + 0.002);
             if (frame % 8 === 0) addPoints(1);
-
-            const minSpacing = 28;
-            if (frame - lastSpawnFrame >= minSpacing && frame % Math.max(28, Math.floor(54 - speed * 1.5)) === 0) {
-              lastSpawnFrame = frame;
-              const lane = Math.floor(Math.random() * 3) - 1;
-              blocks.push({ t: 0, lane: lane, passed: false });
-            }
-            if (frame - lastSpawnFrame >= 18 && frame % 125 === 0) {
-              lastSpawnFrame = frame;
-              const rLane = Math.floor(Math.random() * 3) - 1;
-              ramps.push({ t: 0, lane: rLane });
-            }
+            if (frame - lastSpawn >= 28 && frame % 34 === 0) { lastSpawn = frame; blocks.push({ t: 0, lane: Math.floor(Math.random() * 3) - 1 }); }
+            if (frame % 130 === 0) ramps.push({ t: 0, lane: Math.floor(Math.random() * 3) - 1 });
           }
 
-          for (let r = ramps.length - 1; r >= 0; r--) {
-            const rp = ramps[r];
-            if (!dead) rp.t += 0.0115 * (speed / 6.2);
-            const p = rp.t * rp.t;
-            const y = horizonY + (H - horizonY) * p;
-            const halfW = topHalfW + (botHalfW - topHalfW) * p;
-            const rw = halfW * 0.44;
-            const rh = Math.max(8, 14 * p);
-            const rxCenter = W / 2 + rp.lane * (halfW * 0.52);
-
-            draw3DBox(rxCenter, y, rw, rh, 6 * p, "#7dd3fc", "#0284c7", "#0369a1");
-
-            const hitX = Math.abs(ballX - rxCenter) < rw * 0.5 + radius * 0.7;
-            const hitY = Math.abs(y - ballY) < rh + radius * 0.7;
-            if (!dead && hitX && hitY && airZ <= 6) {
-              vz = 11.2;
-              airZ = 1;
-              playSfx("score");
-              addPoints(10);
-              ramps.splice(r, 1);
-              continue;
-            }
-            if (rp.t > 1.18) ramps.splice(r, 1);
+          for (let i = ramps.length - 1; i >= 0; i--) {
+            const rp = ramps[i]; if (!dead) rp.t += 0.012 * (speed / 6.2);
+            const p = rp.t * rp.t, y = horY + (H - horY) * p, hw = topHalf + (botHalf - topHalf) * p, rx = W/2 + rp.lane * hw * 0.52, rw = hw * 0.4;
+            box3D(rx - rw/2, y - 8*p, rw, 10*p + 2, 10*p, "#bae6fd", "#0284c7", "#0369a1");
+            if (!dead && Math.abs(ballX - rx) < rw*0.5 + r*0.7 && Math.abs(y - ballY) < 16 && airZ <= 6) { vz = 11; airZ = 1; playSfx("score"); addPoints(10); ramps.splice(i, 1); }
+            else if (rp.t > 1.15) ramps.splice(i, 1);
           }
 
-          for (let b = blocks.length - 1; b >= 0; b--) {
-            const blk = blocks[b];
-            if (!dead) blk.t += 0.0115 * (speed / 6.2);
-            const p = blk.t * blk.t;
-            const y = horizonY + (H - horizonY) * p;
-            const halfW = topHalfW + (botHalfW - topHalfW) * p;
-            const bw = halfW * 0.44;
-            const bh = Math.max(10, 26 * p);
-            const bxCenter = W / 2 + blk.lane * (halfW * 0.52);
-
-            draw3DBox(bxCenter, y, bw, bh, 10 * p, "#fca5a5", "#dc2626", "#991b1b");
-
-            const boxLeft = bxCenter - bw * 0.46;
-            const boxRight = bxCenter + bw * 0.46;
-            const boxTop = y - bh * 0.9;
-            const boxBottom = y + bh * 0.35;
-
-            const overlapsX = (ballX + radius * 0.72) > boxLeft && (ballX - radius * 0.72) < boxRight;
-            const overlapsY = (ballY + radius * 0.65) > boxTop && (ballY - radius * 0.65) < boxBottom;
-
-            if (!dead && overlapsX && overlapsY && airZ < bh * 0.85) {
-              dead = true;
-              deathReason = "HIT OBSTACLE";
-              playSfx("hit");
-            }
-            if (!blk.passed && y > ballY + radius) {
-              blk.passed = true;
-              addPoints(3);
-            }
-            if (blk.t > 1.18) blocks.splice(b, 1);
+          for (let i = blocks.length - 1; i >= 0; i--) {
+            const b = blocks[i]; if (!dead) b.t += 0.012 * (speed / 6.2);
+            const p = b.t * b.t, y = horY + (H - horY) * p, hw = topHalf + (botHalf - topHalf) * p, bx = W/2 + b.lane * hw * 0.52, bw = hw * 0.4, bh = Math.max(10, 24*p);
+            box3D(bx - bw/2, y - bh, bw, bh, 14*p, "#fca5a5", "#dc2626", "#991b1b");
+            if (!dead && Math.abs(ballX - bx) < bw*0.45 + r*0.65 && y > ballY - r && y - bh < ballY + r && airZ < bh * 0.8) { dead = true; playSfx("hit"); }
+            if (b.t > 1.15) blocks.splice(i, 1);
           }
 
-          if (!dead && frame % 2 === 0) {
-            trail.push({ x: ballX, y: drawY, r: radius * 0.72, alpha: 0.35 });
-          }
-          for (let tr = trail.length - 1; tr >= 0; tr--) {
-            const pt = trail[tr];
-            pt.y += speed * 0.45;
-            pt.r *= 0.92;
-            pt.alpha *= 0.85;
-            if (pt.alpha < 0.03 || pt.r < 2) {
-              trail.splice(tr, 1);
-              continue;
-            }
-            ctx.fillStyle = "rgba(74, 222, 128, " + pt.alpha.toFixed(2) + ")";
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
+          ctx.fillStyle = "rgba(0,0,0,0.5)"; ctx.beginPath(); ctx.ellipse(ballX, ballY + 8, r, r * 0.4, 0, 0, Math.PI * 2); ctx.fill();
+          orb3D(ballX, ballY - airZ, r, "#dcfce7", "#22c55e", "#14532d", "#22c55e");
+          ctx.save(); ctx.translate(ballX, ballY - airZ); ctx.rotate(spin); ctx.strokeStyle = "rgba(255,255,255,0.35)"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, r * 0.65, -0.5, 0.9); ctx.stroke(); ctx.restore();
 
-          ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
-          ctx.beginPath();
-          ctx.ellipse(ballX, ballY + 8, radius * 1.05, radius * 0.42, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.save();
-          ctx.shadowColor = "#22c55e";
-          ctx.shadowBlur = 14;
-          const ballGrad = ctx.createRadialGradient(
-            ballX - radius * 0.35,
-            drawY - radius * 0.35,
-            radius * 0.12,
-            ballX,
-            drawY,
-            radius
-          );
-          ballGrad.addColorStop(0, "#bbf7d0");
-          ballGrad.addColorStop(0.45, "#22c55e");
-          ballGrad.addColorStop(1, "#14532d");
-          ctx.fillStyle = ballGrad;
-          ctx.beginPath();
-          ctx.arc(ballX, drawY, radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.save();
-          ctx.translate(ballX, drawY);
-          ctx.rotate(spinAngle);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.32)";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(0, 0, radius * 0.65, -0.5, 0.8);
-          ctx.stroke();
-          ctx.restore();
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(deathReason, W / 2, H / 2 - 10);
-            ctx.font = "15px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Press R or Click Restart to drop again", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(stepSlope);
+          if (dead) drawOverlay("OFF OR CRASHED", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
         }
+        step();
+      }
 
-        stepSlope();
-      } else if (game.id === "tube-rush") {
-        // Infinite forward-advancing 3D octagonal tunnel with continuous depth slices, sway & warp streaks
-        const baseCx = W / 2;
-        const baseCy = H / 2 + 6;
-        const nearRx = 390; // Extends beyond canvas edges so rings fly past camera cleanly
-        const nearRy = 265;
-        const farRx = 46;
-        const farRy = 32;
-        const facets = 8;
-        const ribOffset = Math.PI / facets;
-
-        let angle = Math.PI * 0.5;
-        let angularVel = 0;
-        let speed = 5.0;
-        let depthSlices = [];
-        let obstacles = [];
-        let cores = [];
-        let sparks = [];
-        let trail = [];
-        let frame = 0;
-        let dead = false;
-        let flashAlpha = 0;
-        let lastSpawnFrame = -999;
-
-        function initSlices() {
-          depthSlices = [];
-          const count = 11;
-          for (let i = 0; i < count; i++) {
-            depthSlices.push({ z: 0.04 + (i / count) * 1.04 });
-          }
+      // 2. TUBE RUSH 3D
+      else if (game.id === "tube-rush") {
+        const cx = W / 2, cy = H / 2 + 6, nearRx = 390, nearRy = 265, farRx = 46, farRy = 32, facets = 8, ribOff = Math.PI / facets;
+        let angle = Math.PI * 0.5, aVel = 0, speed = 5, slices = [], obs = [], cores = [], sparks = [], frame = 0, dead = false, lastSpawn = -99;
+        function reset() {
+          angle = Math.PI * 0.5; aVel = 0; speed = 5; obs = []; cores = []; sparks = []; frame = 0; dead = false; lastSpawn = -99; localScore = 0; reportScore(0);
+          slices = Array.from({ length: 11 }, (_, i) => ({ z: 0.04 + (i / 11) * 1.04 }));
         }
-
-        function resetTube() {
-          angle = Math.PI * 0.5;
-          angularVel = 0;
-          speed = 5.0;
-          obstacles = [];
-          cores = [];
-          sparks = [];
-          trail = [];
-          frame = 0;
-          dead = false;
-          flashAlpha = 0;
-          lastSpawnFrame = -999;
-          initSlices();
-          localScore = 0;
-          reportScore(0);
-        }
-
-        const onTubeKey = function(e) {
-          if (e.key.toLowerCase() === "r") resetTube();
+        registerRestart(reset); reset();
+        const proj = (z, th, sx, sy, rl) => {
+          const p = z * z, rx = farRx + (nearRx - farRx) * p, ry = farRy + (nearRy - farRy) * p, a = th + rl;
+          return { x: cx + sx*(1-p) + Math.cos(a)*rx, y: cy + sy*(1-p) + Math.sin(a)*ry, cx: cx + sx*(1-p), cy: cy + sy*(1-p), p };
         };
-        window.addEventListener("keydown", onTubeKey);
-        extraCleanup = function() { window.removeEventListener("keydown", onTubeKey); };
+        const normDiff = (a, b) => ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+        function step() {
+          frame++; const dz = 0.0082 * (speed / 5);
+          const sx = Math.cos(angle) * -28 + Math.sin(frame * 0.02) * 10, sy = Math.sin(angle) * -18 + Math.cos(frame * 0.017) * 8, rl = -aVel * 2.4;
+          const bg = ctx.createRadialGradient(cx + sx, cy + sy, 10, cx, cy, nearRx);
+          bg.addColorStop(0, "#2e1065"); bg.addColorStop(0.5, "#0f0722"); bg.addColorStop(1, "#040308");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-        resetTube();
-
-        function projectRing(z, theta, swayX, swayY, roll) {
-          const p = z * z;
-          const rx = farRx + (nearRx - farRx) * p;
-          const ry = farRy + (nearRy - farRy) * p;
-          const centerX = baseCx + swayX * (1 - p);
-          const centerY = baseCy + swayY * (1 - p);
-          const a = theta + roll;
-          return {
-            x: centerX + Math.cos(a) * rx,
-            y: centerY + Math.sin(a) * ry,
-            rx: rx,
-            ry: ry,
-            cx: centerX,
-            cy: centerY,
-            p: p
-          };
-        }
-
-        function normAngleDiff(a, b) {
-          return ((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
-        }
-
-        function stepTube() {
-          frame++;
-          const dz = 0.0082 * (speed / 5.0);
-
-          // Camera sway & subtle roll based on player steering
-          const swayX = Math.cos(angle) * -28 + Math.sin(frame * 0.02) * 10;
-          const swayY = Math.sin(angle) * -18 + Math.cos(frame * 0.017) * 8;
-          const roll = -angularVel * 2.4;
-
-          const bgGrad = ctx.createRadialGradient(baseCx + swayX, baseCy + swayY, 10, baseCx, baseCy, nearRx);
-          bgGrad.addColorStop(0, "#2e1065");
-          bgGrad.addColorStop(0.45, "#0f0722");
-          bgGrad.addColorStop(1, "#040308");
-          ctx.fillStyle = bgGrad;
-          ctx.fillRect(0, 0, W, H);
-
-          // Advance continuous depth slices outward past z = 1.08, then recycle to z = 0.04
-          if (!dead) {
-            for (let s = 0; s < depthSlices.length; s++) {
-              depthSlices[s].z += dz;
-              if (depthSlices[s].z > 1.08) {
-                depthSlices[s].z -= 1.04;
-              }
-            }
-          }
-          const sortedSlices = depthSlices.slice().sort(function(a, b) { return a.z - b.z; });
-
-          // Draw shaded 3D tunnel wall bands between adjacent sorted slices (back to front)
-          for (let s = 0; s < sortedSlices.length - 1; s++) {
-            const z0 = sortedSlices[s].z;
-            const z1 = sortedSlices[s + 1].z;
-            if (z1 - z0 > 0.25) continue; // Skip wrap-around seam
-
-            const p0 = z0 * z0;
-            const p1 = z1 * z1;
-            const rx0 = farRx + (nearRx - farRx) * p0;
-            const ry0 = farRy + (nearRy - farRy) * p0;
-            const rx1 = farRx + (nearRx - farRx) * p1;
-            const ry1 = farRy + (nearRy - farRy) * p1;
-            const cx0 = baseCx + swayX * (1 - p0);
-            const cy0 = baseCy + swayY * (1 - p0);
-            const cx1 = baseCx + swayX * (1 - p1);
-            const cy1 = baseCy + swayY * (1 - p1);
-
+          if (!dead) slices.forEach((s) => { s.z += dz; if (s.z > 1.08) s.z -= 1.04; });
+          const sorted = slices.slice().sort((a, b) => a.z - b.z);
+          for (let i = 0; i < sorted.length - 1; i++) {
+            const z0 = sorted[i].z, z1 = sorted[i + 1].z; if (z1 - z0 > 0.25) continue;
+            const p0 = z0*z0, p1 = z1*z1;
+            const rx0 = farRx + (nearRx-farRx)*p0, ry0 = farRy + (nearRy-farRy)*p0, rx1 = farRx + (nearRx-farRx)*p1, ry1 = farRy + (nearRy-farRy)*p1;
+            const c0x = cx + sx*(1-p0), c0y = cy + sy*(1-p0), c1x = cx + sx*(1-p1), c1y = cy + sy*(1-p1);
             for (let f = 0; f < facets; f++) {
-              const a0 = ribOffset + (f / facets) * Math.PI * 2 + roll;
-              const a1 = ribOffset + ((f + 1) / facets) * Math.PI * 2 + roll;
-              const alpha = (f % 2 === 0 ? 0.07 : 0.04) + p1 * 0.16;
-
+              const a0 = ribOff + (f/facets)*Math.PI*2 + rl, a1 = ribOff + ((f+1)/facets)*Math.PI*2 + rl;
               ctx.beginPath();
-              ctx.moveTo(cx0 + Math.cos(a0) * rx0, cy0 + Math.sin(a0) * ry0);
-              ctx.lineTo(cx0 + Math.cos(a1) * rx0, cy0 + Math.sin(a1) * ry0);
-              ctx.lineTo(cx1 + Math.cos(a1) * rx1, cy1 + Math.sin(a1) * ry1);
-              ctx.lineTo(cx1 + Math.cos(a0) * rx1, cy1 + Math.sin(a0) * ry1);
+              ctx.moveTo(c0x + Math.cos(a0)*rx0, c0y + Math.sin(a0)*ry0); ctx.lineTo(c0x + Math.cos(a1)*rx0, c0y + Math.sin(a1)*ry0);
+              ctx.lineTo(c1x + Math.cos(a1)*rx1, c1y + Math.sin(a1)*ry1); ctx.lineTo(c1x + Math.cos(a0)*rx1, c1y + Math.sin(a0)*ry1);
               ctx.closePath();
-              ctx.fillStyle = f % 2 === 0
-                ? "rgba(99, 102, 241, " + alpha.toFixed(3) + ")"
-                : "rgba(168, 85, 247, " + alpha.toFixed(3) + ")";
+              ctx.fillStyle = f % 2 === 0 ? `rgba(99,102,241,${(0.07+p1*0.15).toFixed(3)})` : `rgba(168,85,247,${(0.05+p1*0.14).toFixed(3)})`;
               ctx.fill();
             }
-
-            // Neon ring outline at z1
+            ctx.strokeStyle = `rgba(56,189,248,${(0.1 + p1*0.32).toFixed(2)})`; ctx.lineWidth = 1 + p1*1.8;
             ctx.beginPath();
-            for (let f = 0; f <= facets; f++) {
-              const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
-              const px = cx1 + Math.cos(a) * rx1;
-              const py = cy1 + Math.sin(a) * ry1;
-              if (f === 0) ctx.moveTo(px, py);
-              else ctx.lineTo(px, py);
-            }
-            ctx.strokeStyle = "rgba(56, 189, 248, " + (0.08 + p1 * 0.32).toFixed(2) + ")";
-            ctx.lineWidth = 1 + p1 * 1.8;
+            for (let f = 0; f <= facets; f++) { const a = ribOff + (f/facets)*Math.PI*2 + rl; const px = c1x + Math.cos(a)*rx1, py = c1y + Math.sin(a)*ry1; if (f === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
             ctx.stroke();
           }
 
-          // Longitudinal glowing corner rails from vanish point to screen edges
           for (let f = 0; f < facets; f++) {
-            const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
-            ctx.strokeStyle = f % 2 === 0 ? "rgba(56, 189, 248, 0.34)" : "rgba(217, 70, 239, 0.28)";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            ctx.moveTo(baseCx + swayX + Math.cos(a) * farRx, baseCy + swayY + Math.sin(a) * farRy);
-            ctx.lineTo(baseCx + Math.cos(a) * nearRx, baseCy + Math.sin(a) * nearRy);
-            ctx.stroke();
+            const a = ribOff + (f/facets)*Math.PI*2 + rl;
+            ctx.strokeStyle = f % 2 === 0 ? "rgba(56,189,248,0.35)" : "rgba(217,70,239,0.3)"; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.moveTo(cx + sx + Math.cos(a)*farRx, cy + sy + Math.sin(a)*farRy); ctx.lineTo(cx + Math.cos(a)*nearRx, cy + Math.sin(a)*nearRy); ctx.stroke();
           }
 
-          // Glowing portal vanish core
-          ctx.save();
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 18;
-          ctx.beginPath();
-          for (let f = 0; f <= facets; f++) {
-            const a = ribOffset + (f / facets) * Math.PI * 2 + roll;
-            const px = baseCx + swayX + Math.cos(a) * farRx;
-            const py = baseCy + swayY + Math.sin(a) * farRy;
-            if (f === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.fillStyle = "#06040f";
-          ctx.fill();
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.restore();
-
-          // Warp speed streaks flying outward
-          if (!dead && frame % 2 === 0) {
-            sparks.push({ z: 0.08, theta: Math.random() * Math.PI * 2 });
-          }
-          for (let sp = sparks.length - 1; sp >= 0; sp--) {
-            const st = sparks[sp];
-            if (!dead) st.z += dz * 1.45;
-            const pA = projectRing(Math.max(0.05, st.z - 0.08), st.theta, swayX, swayY, roll);
-            const pB = projectRing(st.z, st.theta, swayX, swayY, roll);
-            ctx.strokeStyle = "rgba(186, 230, 253, " + Math.min(0.55, st.z * 0.6).toFixed(2) + ")";
-            ctx.lineWidth = 1 + st.z * 1.5;
-            ctx.beginPath();
-            ctx.moveTo(pA.x, pA.y);
-            ctx.lineTo(pB.x, pB.y);
-            ctx.stroke();
-            if (st.z > 1.1) sparks.splice(sp, 1);
+          if (!dead && frame % 2 === 0) sparks.push({ z: 0.08, th: Math.random() * Math.PI * 2 });
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const sp = sparks[i]; if (!dead) sp.z += dz * 1.45;
+            const pa = proj(Math.max(0.05, sp.z - 0.08), sp.th, sx, sy, rl), pb = proj(sp.z, sp.th, sx, sy, rl);
+            ctx.strokeStyle = `rgba(186,230,253,${Math.min(0.55, sp.z*0.6).toFixed(2)})`; ctx.lineWidth = 1 + sp.z*1.5;
+            ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+            if (sp.z > 1.1) sparks.splice(i, 1);
           }
 
           if (!dead) {
-            if (keys["arrowleft"] || keys["a"]) angularVel -= 0.013;
-            if (keys["arrowright"] || keys["d"]) angularVel += 0.013;
-            angularVel *= 0.85;
-            angle = (angle + angularVel + Math.PI * 2) % (Math.PI * 2);
-
-            speed = Math.min(9.4, speed + 0.0014);
-            if (frame % 9 === 0) addPoints(1);
-
-            if (frame - lastSpawnFrame >= 48 && frame % Math.max(48, Math.floor(80 - speed * 2.4)) === 0) {
-              lastSpawnFrame = frame;
-              const blockedFacet = Math.floor(Math.random() * facets);
-              const blockCenterAngle = ribOffset + ((blockedFacet + 0.5) / facets) * Math.PI * 2;
-              obstacles.push({
-                z: 0.06,
-                centerAngle: blockCenterAngle,
-                spanAngle: (Math.PI * 2 / facets) * 0.88,
-                passed: false
-              });
+            if (keys["arrowleft"] || keys["a"]) aVel -= 0.013;
+            if (keys["arrowright"] || keys["d"]) aVel += 0.013;
+            aVel *= 0.85; angle = (angle + aVel + Math.PI * 2) % (Math.PI * 2);
+            speed = Math.min(9.4, speed + 0.0014); if (frame % 9 === 0) addPoints(1);
+            if (frame - lastSpawn >= 48 && frame % 56 === 0) {
+              lastSpawn = frame;
+              const fac = Math.floor(Math.random() * facets);
+              obs.push({ z: 0.06, center: ribOff + ((fac + 0.5) / facets) * Math.PI * 2, span: (Math.PI * 2 / facets) * 0.88, passed: false });
             }
-
-            if (frame % 88 === 0) {
-              const cFacet = Math.floor(Math.random() * facets);
-              cores.push({
-                z: 0.06,
-                cAngle: ribOffset + ((cFacet + 0.5) / facets) * Math.PI * 2
-              });
-            }
+            if (frame % 90 === 0) cores.push({ z: 0.06, a: ribOff + ((Math.floor(Math.random() * facets) + 0.5) / facets) * Math.PI * 2 });
           }
 
-          // Collectible glowing energy cores
-          for (let c = cores.length - 1; c >= 0; c--) {
-            const cr = cores[c];
-            if (!dead) cr.z += dz;
-            const pt = projectRing(cr.z, cr.cAngle, swayX, swayY, roll);
-            const rSize = Math.max(4, 12 * pt.p);
-
-            ctx.save();
-            ctx.shadowColor = "#38bdf8";
-            ctx.shadowBlur = 14 * pt.p;
-            ctx.fillStyle = "#e0f2fe";
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, rSize, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = "#38bdf8";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.restore();
-
-            if (!dead && cr.z > 0.68 && cr.z < 0.88 && Math.abs(normAngleDiff(angle, cr.cAngle)) < 0.38) {
-              playSfx("score");
-              addPoints(10);
-              cores.splice(c, 1);
-              continue;
-            }
-            if (cr.z > 1.08) cores.splice(c, 1);
+          for (let i = cores.length - 1; i >= 0; i--) {
+            const c = cores[i]; if (!dead) c.z += dz;
+            const pt = proj(c.z, c.a, sx, sy, rl);
+            orb3D(pt.x, pt.y, Math.max(4, 11*pt.p), "#ffffff", "#38bdf8", "#0369a1", "#38bdf8");
+            if (!dead && c.z > 0.68 && c.z < 0.88 && Math.abs(normDiff(angle, c.a)) < 0.38) { playSfx("score"); addPoints(10); cores.splice(i, 1); }
+            else if (c.z > 1.08) cores.splice(i, 1);
           }
 
-          // 3D extruded barrier blocks sorted back to front
-          obstacles.sort(function(a, b) { return a.z - b.z; });
-          for (let i = obstacles.length - 1; i >= 0; i--) {
-            const ob = obstacles[i];
-            if (!dead) ob.z += dz;
-            const zBack = Math.max(0.04, ob.z - 0.065);
-            const zFront = Math.min(1.06, ob.z);
+          obs.sort((a, b) => a.z - b.z);
+          for (let i = obs.length - 1; i >= 0; i--) {
+            const o = obs[i]; if (!dead) o.z += dz;
+            const zb = Math.max(0.04, o.z - 0.065), zf = Math.min(1.06, o.z);
+            const b0 = proj(zb, o.center - o.span/2, sx, sy, rl), b1 = proj(zb, o.center + o.span/2, sx, sy, rl);
+            const f0 = proj(zf, o.center - o.span/2, sx, sy, rl), f1 = proj(zf, o.center + o.span/2, sx, sy, rl);
+            const ex = 0.83;
+            const f0i = { x: f0.cx + (f0.x - f0.cx)*ex, y: f0.cy + (f0.y - f0.cy)*ex }, f1i = { x: f1.cx + (f1.x - f1.cx)*ex, y: f1.cy + (f1.y - f1.cy)*ex };
+            const b0i = { x: b0.cx + (b0.x - b0.cx)*ex, y: b0.cy + (b0.y - b0.cy)*ex }, b1i = { x: b1.cx + (b1.x - b1.cx)*ex, y: b1.cy + (b1.y - b1.cy)*ex };
 
-            const aStart = ob.centerAngle - ob.spanAngle / 2;
-            const aEnd = ob.centerAngle + ob.spanAngle / 2;
+            ctx.beginPath(); ctx.moveTo(b0i.x, b0i.y); ctx.lineTo(b1i.x, b1i.y); ctx.lineTo(f1i.x, f1i.y); ctx.lineTo(f0i.x, f0i.y); ctx.closePath();
+            ctx.fillStyle = "#e11d48"; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(f1.x, f1.y); ctx.lineTo(f1i.x, f1i.y); ctx.lineTo(b1i.x, b1i.y); ctx.closePath();
+            ctx.fillStyle = "#9f1239"; ctx.fill();
+            ctx.beginPath(); ctx.moveTo(f0.x, f0.y); ctx.lineTo(f1.x, f1.y); ctx.lineTo(f1i.x, f1i.y); ctx.lineTo(f0i.x, f0i.y); ctx.closePath();
+            ctx.fillStyle = "#fb7185"; ctx.fill();
 
-            const b0 = projectRing(zBack, aStart, swayX, swayY, roll);
-            const b1 = projectRing(zBack, aEnd, swayX, swayY, roll);
-            const f0 = projectRing(zFront, aStart, swayX, swayY, roll);
-            const f1 = projectRing(zFront, aEnd, swayX, swayY, roll);
-
-            const extrude = 0.83;
-            const f0In = { x: f0.cx + (f0.x - f0.cx) * extrude, y: f0.cy + (f0.y - f0.cy) * extrude };
-            const f1In = { x: f1.cx + (f1.x - f1.cx) * extrude, y: f1.cy + (f1.y - f1.cy) * extrude };
-            const b0In = { x: b0.cx + (b0.x - b0.cx) * extrude, y: b0.cy + (b0.y - b0.cy) * extrude };
-            const b1In = { x: b1.cx + (b1.x - b1.cx) * extrude, y: b1.cy + (b1.y - b1.cy) * extrude };
-
-            // Top inner ramp face
-            ctx.beginPath();
-            ctx.moveTo(b0In.x, b0In.y);
-            ctx.lineTo(b1In.x, b1In.y);
-            ctx.lineTo(f1In.x, f1In.y);
-            ctx.lineTo(f0In.x, f0In.y);
-            ctx.closePath();
-            ctx.fillStyle = "#e11d48";
-            ctx.fill();
-
-            // Side bevel face
-            ctx.beginPath();
-            ctx.moveTo(b1.x, b1.y);
-            ctx.lineTo(f1.x, f1.y);
-            ctx.lineTo(f1In.x, f1In.y);
-            ctx.lineTo(b1In.x, b1In.y);
-            ctx.closePath();
-            ctx.fillStyle = "#9f1239";
-            ctx.fill();
-
-            // Front glowing neon face
-            ctx.save();
-            ctx.shadowColor = "#fb7185";
-            ctx.shadowBlur = 12 * f0.p;
-            ctx.beginPath();
-            ctx.moveTo(f0.x, f0.y);
-            ctx.lineTo(f1.x, f1.y);
-            ctx.lineTo(f1In.x, f1In.y);
-            ctx.lineTo(f0In.x, f0In.y);
-            ctx.closePath();
-            ctx.fillStyle = "#fb7185";
-            ctx.fill();
-            ctx.strokeStyle = "#ffe4e6";
-            ctx.lineWidth = 1.2;
-            ctx.stroke();
-            ctx.restore();
-
-            if (!dead && ob.z > 0.74 && ob.z < 0.83) {
-              if (Math.abs(normAngleDiff(angle, ob.centerAngle)) < ob.spanAngle * 0.39) {
-                dead = true;
-                flashAlpha = 0.45;
-                playSfx("hit");
-              }
-            }
-
-            if (!ob.passed && ob.z >= 0.83) {
-              ob.passed = true;
-              addPoints(4);
-            }
-            if (ob.z > 1.08) obstacles.splice(i, 1);
+            if (!dead && o.z > 0.74 && o.z < 0.83 && Math.abs(normDiff(angle, o.center)) < o.span * 0.39) { dead = true; playSfx("hit"); }
+            if (!o.passed && o.z >= 0.83) { o.passed = true; addPoints(4); }
+            if (o.z > 1.08) obs.splice(i, 1);
           }
 
-          // Runner craft at z = 0.78
-          const playerPt = projectRing(0.78, angle, swayX, swayY, roll);
-          const shipR = 15;
-
-          if (!dead && frame % 2 === 0) {
-            trail.push({ x: playerPt.x, y: playerPt.y, r: shipR * 0.78, alpha: 0.42 });
-          }
-          for (let tr = trail.length - 1; tr >= 0; tr--) {
-            const pt = trail[tr];
-            pt.r *= 0.91;
-            pt.alpha *= 0.84;
-            if (pt.alpha < 0.03 || pt.r < 2) {
-              trail.splice(tr, 1);
-              continue;
-            }
-            ctx.fillStyle = "rgba(56, 189, 248, " + pt.alpha.toFixed(2) + ")";
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.save();
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 18;
-          const orbGrad = ctx.createRadialGradient(
-            playerPt.x - shipR * 0.35,
-            playerPt.y - shipR * 0.35,
-            shipR * 0.15,
-            playerPt.x,
-            playerPt.y,
-            shipR
-          );
-          orbGrad.addColorStop(0, "#ffffff");
-          orbGrad.addColorStop(0.45, "#38bdf8");
-          orbGrad.addColorStop(1, "#0284c7");
-          ctx.fillStyle = orbGrad;
-          ctx.beginPath();
-          ctx.arc(playerPt.x, playerPt.y, shipR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          if (flashAlpha > 0) {
-            ctx.fillStyle = "rgba(251, 113, 133, " + flashAlpha.toFixed(2) + ")";
-            ctx.fillRect(0, 0, W, H);
-            flashAlpha = Math.max(0, flashAlpha - 0.03);
-          }
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("CLIPPED A WALL BLOCK", W / 2, H / 2 - 10);
-            ctx.font = "15px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Press R or Click Restart to rush again", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(stepTube);
+          const pp = proj(0.78, angle, sx, sy, rl);
+          orb3D(pp.x, pp.y, 15, "#ffffff", "#38bdf8", "#0284c7", "#38bdf8");
+          if (dead) drawOverlay("CLIPPED A WALL BLOCK", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
         }
+        step();
+      }
 
-        stepTube();
-      } else if (game.id === "geo-dash") {
-        // 3D-styled Geo Dash: zero-delay jump, snappy gravity, patterned level chunks, forgiving hitboxes
-        const groundY = H - 82;
-        const px = 150;
-        const cubeSize = 36;
-        let py = groundY - cubeSize;
-        let vy = 0;
-        let jumping = false;
-        let jumpBuffer = 0;
-        let cubeAngle = 0;
-        let obstacles = [];
-        let orbs = [];
-        let trail = [];
-        let frame = 0;
-        let dead = false;
-        let speed = 7.2;
-        let nextSpawnX = W + 80;
-        let patternIndex = 0;
-
-        const PATTERNS = [
-          [[0, "spike", 30, 32, true]],
-          [[0, "block", 42, 38, true]],
-          [[0, "spike", 30, 32, false], [145, "spike", 30, 32, true]],
-          [[0, "block", 42, 36, false], [115, "spike", 30, 32, true]],
-          [[0, "block", 44, 34, false], [84, "block", 44, 58, true]],
-          [[0, "spike", 30, 32, false], [135, "block", 44, 38, false], [240, "spike", 30, 32, true]]
-        ];
-
-        function queuePatternAt(startX) {
-          const pat = PATTERNS[patternIndex % PATTERNS.length];
-          patternIndex++;
-          let maxRight = startX;
-          for (let i = 0; i < pat.length; i++) {
-            const item = pat[i];
-            const ox = startX + item[0];
-            obstacles.push({
-              kind: item[1],
-              x: ox,
-              y: groundY,
-              w: item[2],
-              h: item[3],
-              passed: false
-            });
-            if (item[4]) {
-              orbs.push({
-                x: ox + item[2] / 2,
-                y: groundY - item[3] - 42,
-                r: 8
-              });
-            }
-            maxRight = Math.max(maxRight, ox + item[2]);
-          }
-          nextSpawnX = maxRight + Math.max(210, Math.floor(speed * 29));
-        }
-
-        function triggerJump() {
-          if (dead) {
-            resetDash();
-            return;
-          }
-          jumpBuffer = 6;
-        }
-
-        function executeJumpNow() {
-          vy = -14.2;
-          jumping = true;
-          jumpBuffer = 0;
-          playSfx("blip");
-        }
-
-        function resetDash() {
-          py = groundY - cubeSize;
-          vy = 0;
-          jumping = false;
-          jumpBuffer = 0;
-          cubeAngle = 0;
-          obstacles = [];
-          orbs = [];
-          trail = [];
-          frame = 0;
-          dead = false;
-          speed = 7.2;
-          nextSpawnX = W + 60;
-          patternIndex = 0;
-          localScore = 0;
-          reportScore(0);
-          queuePatternAt(nextSpawnX);
-        }
-
-        const onDashKeyDown = function(e) {
-          if (e.repeat) return;
-          const k = e.key.toLowerCase();
-          if (k === " " || k === "w" || k === "arrowup") {
-            triggerJump();
-          } else if (k === "r") {
-            resetDash();
-          }
-        };
-
-        const onDashPointerDown = function(e) {
-          e.preventDefault();
-          triggerJump();
-        };
-
-        window.addEventListener("keydown", onDashKeyDown);
-        canvas.addEventListener("pointerdown", onDashPointerDown);
-        extraCleanup = function() {
-          window.removeEventListener("keydown", onDashKeyDown);
-          canvas.removeEventListener("pointerdown", onDashPointerDown);
-        };
-
-        resetDash();
-
-        function draw3DSpike(x, y, w, h) {
-          const depthX = 10;
-          const depthY = -8;
-          const tipX = x + w / 2;
-          const tipY = y - h;
-
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(tipX, tipY);
-          ctx.lineTo(tipX + depthX, tipY + depthY);
-          ctx.lineTo(x + depthX, y + depthY);
-          ctx.closePath();
-          ctx.fillStyle = "#9f1239";
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.moveTo(x, y);
-          ctx.lineTo(tipX, tipY);
-          ctx.lineTo(x + w, y);
-          ctx.closePath();
-          ctx.fillStyle = "#fb7185";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255,255,255,0.35)";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-
-        function draw3DBlock(x, y, w, h) {
-          const depthX = 11;
-          const depthY = -9;
-
-          ctx.beginPath();
-          ctx.moveTo(x, y - h);
-          ctx.lineTo(x + depthX, y - h + depthY);
-          ctx.lineTo(x + w + depthX, y - h + depthY);
-          ctx.lineTo(x + w, y - h);
-          ctx.closePath();
-          ctx.fillStyle = "#fde047";
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.moveTo(x + w, y - h);
-          ctx.lineTo(x + w + depthX, y - h + depthY);
-          ctx.lineTo(x + w + depthX, y + depthY);
-          ctx.lineTo(x + w, y);
-          ctx.closePath();
-          ctx.fillStyle = "#ca8a04";
-          ctx.fill();
-
-          ctx.fillStyle = "#eab308";
-          ctx.fillRect(x, y - h, w, h);
-          ctx.strokeStyle = "rgba(255,255,255,0.28)";
-          ctx.lineWidth = 1;
-          ctx.strokeRect(x, y - h, w, h);
-        }
-
-        function stepDash() {
-          frame++;
-
-          const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-          sky.addColorStop(0, "#090d1a");
-          sky.addColorStop(0.65, "#151c36");
-          sky.addColorStop(1, "#1e1b4b");
-          ctx.fillStyle = sky;
-          ctx.fillRect(0, 0, W, H);
-
-          const bgScroll = (frame * speed * 0.25) % 140;
-          ctx.fillStyle = "rgba(56, 189, 248, 0.06)";
-          for (let bx = -bgScroll; bx < W + 140; bx += 140) {
-            const ph = 85 + ((Math.floor((bx + frame * speed * 0.25) / 140) * 37) % 95);
-            ctx.fillRect(bx, groundY - ph, 54, ph);
-          }
-
-          const groundGrad = ctx.createLinearGradient(0, groundY, 0, H);
-          groundGrad.addColorStop(0, "#172554");
-          groundGrad.addColorStop(1, "#070b18");
-          ctx.fillStyle = groundGrad;
-          ctx.fillRect(0, groundY, W, H - groundY);
-
-          ctx.save();
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 10;
-          ctx.strokeStyle = "#38bdf8";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(0, groundY);
-          ctx.lineTo(W, groundY);
-          ctx.stroke();
-          ctx.restore();
-
-          const gridScroll = (frame * speed) % 52;
-          ctx.strokeStyle = "rgba(125, 211, 252, 0.2)";
-          ctx.lineWidth = 1.2;
-          for (let gx = -gridScroll; gx < W + 60; gx += 52) {
-            ctx.beginPath();
-            ctx.moveTo(gx, groundY);
-            ctx.lineTo(gx - 28, H);
-            ctx.stroke();
-          }
-          [16, 38, 66].forEach(function(dy) {
-            ctx.beginPath();
-            ctx.moveTo(0, groundY + dy);
-            ctx.lineTo(W, groundY + dy);
-            ctx.stroke();
-          });
-
-          if (!dead) {
-            if (jumpBuffer > 0) jumpBuffer--;
-
-            vy += 0.85;
-            py += vy;
-
-            if (py >= groundY - cubeSize) {
-              py = groundY - cubeSize;
-              vy = 0;
-              jumping = false;
-              const snap = Math.round(cubeAngle / (Math.PI / 2)) * (Math.PI / 2);
-              cubeAngle += (snap - cubeAngle) * 0.45;
-
-              if (jumpBuffer > 0) {
-                executeJumpNow();
-              }
-            } else {
-              cubeAngle += 0.16;
-            }
-
-            speed = Math.min(11.6, speed + 0.0014);
-            if (frame % 10 === 0) addPoints(1);
-
-            nextSpawnX -= speed;
-            if (nextSpawnX <= W + 120) {
-              queuePatternAt(Math.max(W + 60, nextSpawnX));
-            }
-          }
-
-          for (let o = orbs.length - 1; o >= 0; o--) {
-            const orb = orbs[o];
-            if (!dead) orb.x -= speed;
-            ctx.save();
-            ctx.shadowColor = "#4ade80";
-            ctx.shadowBlur = 10;
-            ctx.fillStyle = "#4ade80";
-            ctx.beginPath();
-            ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            if (!dead && Math.hypot(orb.x - (px + cubeSize / 2), orb.y - (py + cubeSize / 2)) < orb.r + cubeSize * 0.62) {
-              playSfx("score");
-              addPoints(10);
-              orbs.splice(o, 1);
-              continue;
-            }
-            if (orb.x < -40) orbs.splice(o, 1);
-          }
-
-          const pLeft = px + 8;
-          const pRight = px + cubeSize - 8;
-          const pTop = py + 8;
-          const pBottom = py + cubeSize - 5;
-
-          for (let i = obstacles.length - 1; i >= 0; i--) {
-            const ob = obstacles[i];
-            if (!dead) ob.x -= speed;
-
-            if (ob.kind === "spike") draw3DSpike(ob.x, ob.y, ob.w, ob.h);
-            else draw3DBlock(ob.x, ob.y, ob.w, ob.h);
-
-            const hzLeft = ob.x + (ob.kind === "spike" ? 7 : 4);
-            const hzRight = ob.x + ob.w - (ob.kind === "spike" ? 7 : 4);
-            const hzTop = ob.y - ob.h + (ob.kind === "spike" ? 10 : 4);
-            const hzBottom = ob.y;
-
-            if (!dead && pRight > hzLeft && pLeft < hzRight && pBottom > hzTop && pTop < hzBottom) {
-              dead = true;
-              playSfx("hit");
-            }
-            if (!ob.passed && ob.x + ob.w < px) {
-              ob.passed = true;
-              playSfx("score");
-              addPoints(5);
-            }
-            if (ob.x < -70) obstacles.splice(i, 1);
-          }
-
-          if (!dead && frame % 2 === 0) {
-            trail.push({ x: px + cubeSize / 2, y: py + cubeSize / 2, size: cubeSize * 0.72, alpha: 0.28 });
-          }
-          for (let tr = trail.length - 1; tr >= 0; tr--) {
-            const pt = trail[tr];
-            pt.x -= speed * 0.85;
-            pt.size *= 0.93;
-            pt.alpha *= 0.85;
-            if (pt.alpha < 0.03 || pt.size < 4) {
-              trail.splice(tr, 1);
-              continue;
-            }
-            ctx.fillStyle = "rgba(56, 189, 248, " + pt.alpha.toFixed(2) + ")";
-            ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-          }
-
-          const heightAboveGround = Math.max(0, (groundY - cubeSize) - py);
-          const shadowScale = Math.max(0.35, 1 - heightAboveGround / 160);
-          ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
-          ctx.beginPath();
-          ctx.ellipse(px + cubeSize / 2, groundY + 4, (cubeSize * 0.55) * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.save();
-          ctx.translate(px + cubeSize / 2, py + cubeSize / 2);
-          ctx.rotate(cubeAngle);
-          ctx.shadowColor = "#38bdf8";
-          ctx.shadowBlur = 14;
-
-          const half = cubeSize / 2;
-          ctx.fillStyle = "#0284c7";
-          ctx.fillRect(-half, -half, cubeSize, cubeSize);
-
-          ctx.fillStyle = "#38bdf8";
-          ctx.fillRect(-half + 4, -half + 4, cubeSize - 8, cubeSize - 8);
-
-          ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(-half + 9, -half + 9, cubeSize - 18, cubeSize - 18);
-          ctx.restore();
-
-          if (dead) {
-            ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 28px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("CRASHED", W / 2, H / 2 - 10);
-            ctx.font = "15px sans-serif";
-            ctx.fillStyle = "#cbd5e1";
-            ctx.fillText("Click or Press Space / R to dash again", W / 2, H / 2 + 24);
-          }
-
-          gameLoopId = requestAnimationFrame(stepDash);
-        }
-
-        stepDash();
-      } else if (game.id === "subway-sprint") {
-        runLaneDodger({ bg: "#141820", track: "#334155", player: "#ff6a1a", hazard: "#eab308", baseSpeed: 6.0 });
-      } else if (game.id === "flappy-wing" || game.id === "color-switcher" || game.id === "devil-level" || game.id === "doodle-bounce" || game.id === "dino-run-3d") {
-        runSideScroller({
-          bg: game.id === "doodle-bounce" ? "#131c1a" : "#121622",
-          player: game.id === "color-switcher" ? "#38bdf8" : "#4ade80",
-          hazard: "#fb7185",
-          speed: 5.8
-        });
-      } else {
-        let targetX = W * 0.65;
-        let targetY = H * 0.5;
-        let px = W * 0.25;
-        let py = H * 0.5;
-        let radius = 20;
-        let items = [];
-        let hazards = [];
-        let frame = 0;
-
-        function spawnWave() {
-          items.push({ x: 90 + Math.random() * (W - 180), y: 70 + Math.random() * (H - 140), r: 12 });
-          if (hazards.length < 7) {
-            hazards.push({
-              x: Math.random() < 0.5 ? 20 : W - 20,
-              y: 40 + Math.random() * (H - 80),
-              vx: (Math.random() * 2 + 1.5) * (Math.random() < 0.5 ? 1 : -1),
-              vy: Math.random() * 2 - 1,
-              r: 13
-            });
-          }
-        }
-
-        const onMove = function(e) {
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = W / rect.width;
-          const scaleY = H / rect.height;
-          targetX = (e.clientX - rect.left) * scaleX;
-          targetY = (e.clientY - rect.top) * scaleY;
-        };
-        const onDown = function(e) { onMove(e); playSfx("blip"); };
-        const onKeys = function(e) {
-          if (e.key.toLowerCase() === "r") {
-            localScore = 0;
-            reportScore(0);
-            radius = 20;
-            items = [];
-            hazards = [];
-            spawnWave();
-          }
-        };
-
-        canvas.addEventListener("mousemove", onMove);
-        canvas.addEventListener("mousedown", onDown);
-        window.addEventListener("keydown", onKeys);
-        extraCleanup = function() {
-          canvas.removeEventListener("mousemove", onMove);
-          canvas.removeEventListener("mousedown", onDown);
-          window.removeEventListener("keydown", onKeys);
-        };
-
-        spawnWave();
+      // 3. GEO DASH 3D
+      else if (game.id === "geo-dash") {
+        const gY = H - 82, px = 150, sz = 36;
+        let py = gY - sz, vy = 0, buf = 0, ang = 0, obs = [], dead = false, spd = 7.2, nextX = W + 80, pIdx = 0, frame = 0;
+        const PATS = [[[0,"spike",30,32]], [[0,"block",42,38]], [[0,"spike",30,32],[145,"spike",30,32]], [[0,"block",42,36],[115,"spike",30,32]], [[0,"block",44,34],[84,"block",44,58]]];
+        function queue(x) { const p = PATS[pIdx++ % PATS.length]; let mr = x; p.forEach(([dx,k,w,h]) => { obs.push({k,x:x+dx,w,h,passed:false}); mr = Math.max(mr,x+dx+w); }); nextX = mr + 220; }
+        function jump() { if (dead) { reset(); return; } buf = 6; }
+        function reset() { py = gY - sz; vy = 0; buf = 0; ang = 0; obs = []; dead = false; spd = 7.2; nextX = W + 60; pIdx = 0; frame = 0; localScore = 0; reportScore(0); queue(nextX); }
+        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) jump(); };
+        const pd = (e) => { e.preventDefault(); jump(); };
+        window.addEventListener("keydown", kd); canvas.addEventListener("pointerdown", pd); registerRestart(reset);
+        const prevCl = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("pointerdown", pd); if (prevCl) prevCl(); };
+        reset();
         function step() {
           frame++;
-          ctx.fillStyle = "#11151d";
-          ctx.fillRect(0, 0, W, H);
+          const sky = ctx.createLinearGradient(0, 0, 0, gY); sky.addColorStop(0, "#090d1a"); sky.addColorStop(1, "#1e1b4b");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(gY, H, frame * spd, "rgba(125,211,252,0.2)");
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(W, gY); ctx.stroke();
 
-          const spd = 6.5;
-          if (keys["arrowleft"] || keys["a"]) targetX -= spd;
-          if (keys["arrowright"] || keys["d"]) targetX += spd;
-          if (keys["arrowup"] || keys["w"]) targetY -= spd;
-          if (keys["arrowdown"] || keys["s"]) targetY += spd;
+          if (!dead) {
+            if (buf > 0) buf--; vy += 0.85; py += vy;
+            if (py >= gY - sz) { py = gY - sz; vy = 0; ang = Math.round(ang/(Math.PI/2))*(Math.PI/2); if (buf > 0) { vy = -14.2; buf = 0; playSfx("blip"); } }
+            else ang += 0.16;
+            spd = Math.min(11.5, spd + 0.0014); if (frame % 10 === 0) addPoints(1);
+            nextX -= spd; if (nextX <= W + 120) queue(Math.max(W + 60, nextX));
+          }
+          for (let i = obs.length - 1; i >= 0; i--) {
+            const o = obs[i]; if (!dead) o.x -= spd;
+            if (o.k === "spike") {
+              ctx.beginPath(); ctx.moveTo(o.x, gY); ctx.lineTo(o.x+o.w/2, gY-o.h); ctx.lineTo(o.x+o.w/2+10, gY-o.h-8); ctx.lineTo(o.x+10, gY-8); ctx.closePath();
+              ctx.fillStyle = "#9f1239"; ctx.fill();
+              ctx.beginPath(); ctx.moveTo(o.x, gY); ctx.lineTo(o.x+o.w/2, gY-o.h); ctx.lineTo(o.x+o.w, gY); ctx.closePath();
+              ctx.fillStyle = "#fb7185"; ctx.fill();
+            } else {
+              box3D(o.x, gY - o.h, o.w, o.h, 12, "#fde047", "#eab308", "#ca8a04");
+            }
+            if (!dead && px+sz-8 > o.x+5 && px+8 < o.x+o.w-5 && py+sz-5 > gY-o.h+6) { dead = true; playSfx("hit"); }
+            if (!o.passed && o.x + o.w < px) { o.passed = true; playSfx("score"); addPoints(5); }
+            if (o.x < -60) obs.splice(i, 1);
+          }
+          ctx.save(); ctx.translate(px+sz/2, py+sz/2); ctx.rotate(ang);
+          box3D(-sz/2, -sz/2, sz, sz, 9, "#e0f2fe", "#38bdf8", "#0284c7");
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(-sz/2+9, -sz/2+9, sz-18, sz-18); ctx.restore();
+          if (dead) drawOverlay("CRASHED", "Click or Press Space / R");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
-          px += (targetX - px) * 0.16;
-          py += (targetY - py) * 0.16;
-          px = Math.max(radius, Math.min(W - radius, px));
-          py = Math.max(radius, Math.min(H - radius, py));
+      // 4. SUBWAY SPRINT 3D
+      else if (game.id === "subway-sprint") {
+        const lanes = [W*0.35, W*0.5, W*0.65];
+        let lane = 1, px = lanes[1], spd = 6.5, obs = [], coins = [], frame = 0, dead = false, latch = false;
+        function reset() { lane = 1; px = lanes[1]; spd = 6.5; obs = []; coins = []; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          frame++; ctx.fillStyle = "#0b0f17"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, frame * spd, "rgba(148,163,184,0.18)");
+          lanes.forEach((lx) => { ctx.strokeStyle = "rgba(255,106,26,0.25)"; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, H); ctx.stroke(); });
+          if (!dead) {
+            const left = keys["arrowleft"] || keys["a"], right = keys["arrowright"] || keys["d"];
+            if ((left || right) && !latch) { lane = Math.max(0, Math.min(2, lane + (right ? 1 : -1))); latch = true; playSfx("blip"); }
+            if (!left && !right) latch = false;
+            px += (lanes[lane] - px) * 0.25;
+            spd = Math.min(12, spd + 0.002); if (frame % 8 === 0) addPoints(1);
+            if (frame % 42 === 0) obs.push({ l: Math.floor(Math.random()*3), y: -30 });
+            if (frame % 65 === 0) coins.push({ l: Math.floor(Math.random()*3), y: -20 });
+          }
+          for (let i = coins.length - 1; i >= 0; i--) {
+            const c = coins[i]; if (!dead) c.y += spd;
+            orb3D(lanes[c.l], c.y, 11, "#fef08a", "#facc15", "#ca8a04", "#facc15");
+            if (!dead && c.l === lane && Math.abs(c.y - (H - 75)) < 26) { playSfx("score"); addPoints(10); coins.splice(i, 1); }
+            else if (c.y > H + 30) coins.splice(i, 1);
+          }
+          for (let i = obs.length - 1; i >= 0; i--) {
+            const o = obs[i]; if (!dead) o.y += spd;
+            box3D(lanes[o.l] - 22, o.y - 16, 44, 32, 18, "#fca5a5", "#ef4444", "#991b1b");
+            if (!dead && o.l === lane && Math.abs(o.y - (H - 75)) < 28) { dead = true; playSfx("hit"); }
+            if (o.y > H + 40) obs.splice(i, 1);
+          }
+          box3D(px - 16, H - 90, 32, 32, 14, "#fed7aa", "#ff6a1a", "#c2410c");
+          if (dead) drawOverlay("WIPEOUT", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
-          if (items.length < 4 || frame % 95 === 0) spawnWave();
+      // 5. CROSSY HOP 3D
+      else if (game.id === "crossy-hop") {
+        const gs = 40, cols = Math.floor(W / gs), rows = Math.floor(H / gs);
+        let gx = Math.floor(cols / 2), gy = rows - 2, latch = false, dead = false, frame = 0;
+        const cars = Array.from({ length: rows - 3 }, (_, r) => ({
+          row: r + 1, dir: r % 2 === 0 ? 1 : -1, spd: (1.5 + (r % 3) * 0.9) * (r % 2 === 0 ? 1 : -1),
+          x: Math.random() * W, w: 54 + (r % 2) * 26
+        }));
+        function reset() { gx = Math.floor(cols / 2); gy = rows - 2; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          frame++; ctx.fillStyle = "#101614"; ctx.fillRect(0, 0, W, H);
+          cars.forEach((c) => {
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(0, c.row * gs, W, gs);
+            if (!dead) { c.x += c.spd; if (c.x > W + 40) c.x = -c.w; if (c.x < -c.w - 40) c.x = W + 20; }
+            box3D(c.x, c.row * gs + 8, c.w, gs - 18, 10, c.dir > 0 ? "#bae6fd" : "#fecdd3", c.dir > 0 ? "#38bdf8" : "#f43f5e", "#1e293b");
+          });
+          if (!dead) {
+            const up = keys["arrowup"]||keys["w"], dn = keys["arrowdown"]||keys["s"], lf = keys["arrowleft"]||keys["a"], rt = keys["arrowright"]||keys["d"];
+            if ((up||dn||lf||rt) && !latch) {
+              latch = true; playSfx("blip");
+              if (up) { gy--; addPoints(5); }
+              if (dn) gy = Math.min(rows - 1, gy + 1);
+              if (lf) gx = Math.max(0, gx - 1);
+              if (rt) gx = Math.min(cols - 1, gx + 1);
+              if (gy <= 0) { gy = rows - 2; addPoints(25); playSfx("score"); }
+            }
+            if (!up && !dn && !lf && !rt) latch = false;
+            const px = gx * gs + gs / 2, py = gy * gs + gs / 2;
+            cars.forEach((c) => { if (c.row === gy && px + 10 > c.x && px - 10 < c.x + c.w) { dead = true; playSfx("hit"); } });
+          }
+          box3D(gx * gs + 8, gy * gs + 8, gs - 16, gs - 16, 12, "#bbf7d0", "#4ade80", "#16a34a");
+          if (dead) drawOverlay("SPLAT", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
+      // 6. FLAPPY WING 3D
+      else if (game.id === "flappy-wing") {
+        let py = H * 0.45, vy = 0, pipes = [], frame = 0, dead = false;
+        function flap() { if (dead) { reset(); return; } vy = -8.6; playSfx("blip"); }
+        function reset() { py = H * 0.45; vy = 0; pipes = []; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) flap(); };
+        const md = () => flap();
+        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        function step() {
+          frame++; const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#091124"); bg.addColorStop(1, "#172554");
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          if (!dead) {
+            vy += 0.46; py += vy;
+            if (py < 14 || py > H - 14) { dead = true; playSfx("hit"); }
+            if (frame % 92 === 0) { const gap = 126, top = 55 + Math.random() * (H - gap - 110); pipes.push({ x: W + 20, top, gap, passed: false }); }
+          }
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i]; if (!dead) p.x -= 3.6;
+            box3D(p.x, 0, 44, p.top, 12, "#86efac", "#22c55e", "#15803d");
+            box3D(p.x, p.top + p.gap, 44, H - p.top - p.gap, 12, "#86efac", "#22c55e", "#15803d");
+            if (!dead && 150 + 14 > p.x && 150 - 14 < p.x + 44 && (py - 14 < p.top || py + 14 > p.top + p.gap)) { dead = true; playSfx("hit"); }
+            if (!p.passed && p.x + 44 < 150) { p.passed = true; playSfx("score"); addPoints(5); }
+            if (p.x < -60) pipes.splice(i, 1);
+          }
+          orb3D(150, py, 15, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
+          if (dead) drawOverlay("DOWNED", "Click or Press Space / R");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 7. COLOR SWITCHER 3D
+      else if (game.id === "color-switcher") {
+        const cols = ["#38bdf8", "#f43f5e", "#facc15", "#4ade80"];
+        let py = H * 0.65, vy = 0, pCol = 0, gates = [], frame = 0, dead = false;
+        function bounce() { if (dead) { reset(); return; } vy = -8.2; playSfx("blip"); }
+        function reset() { py = H * 0.65; vy = 0; pCol = 0; gates = [{ y: 140, c: 0, passed: false }, { y: 20, c: 1, passed: false }]; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        const kd = (e) => { if (!e.repeat && [" ","w","arrowup"].includes(e.key.toLowerCase())) bounce(); };
+        const md = () => bounce();
+        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        reset();
+        function step() {
+          frame++; ctx.fillStyle = "#0e111a"; ctx.fillRect(0, 0, W, H);
+          if (!dead) {
+            vy += 0.44; py += vy;
+            if (py > H - 20) { py = H - 20; vy = -8.2; }
+            gates.forEach((g) => {
+              g.y += 1.6;
+              if (!g.passed && Math.abs(g.y - py) < 16) {
+                if (g.c === pCol) { g.passed = true; pCol = (pCol + 1) % cols.length; playSfx("score"); addPoints(10); }
+                else { dead = true; playSfx("hit"); }
+              }
+            });
+            if (gates[gates.length - 1].y > 110) gates.push({ y: -20, c: Math.floor(Math.random() * cols.length), passed: false });
+            if (gates[0].y > H + 30) gates.shift();
+          }
+          gates.forEach((g) => { box3D(W * 0.25, g.y - 7, W * 0.5, 14, 10, "#ffffff", cols[g.c], "#1e293b"); });
+          orb3D(W / 2, py, 16, "#ffffff", cols[pCol], "#0f172a", cols[pCol]);
+          if (dead) drawOverlay("WRONG COLOR", "Click or Press Space / R");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 8. MOTO STUNT X3M 3D
+      else if (game.id === "moto-stunt-x3m") {
+        let px = 140, py = H - 120, vx = 0, vy = 0, tilt = 0, frame = 0, dead = false, scroll = 0;
+        const terrainY = (x) => H - 90 - Math.sin(x * 0.012) * 42 - Math.cos(x * 0.025) * 18;
+        function reset() { px = 140; py = terrainY(140) - 18; vx = 0; vy = 0; tilt = 0; frame = 0; dead = false; scroll = 0; localScore = 0; reportScore(0); }
+        registerRestart(reset); reset();
+        function step() {
+          frame++; const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, "#120b24"); sky.addColorStop(1, "#1e1b4b");
+          ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+          if (!dead) {
+            if (keys["arrowup"] || keys["w"]) vx = Math.min(8.5, vx + 0.35); else vx *= 0.96;
+            if (keys["arrowleft"] || keys["a"]) tilt -= 0.065;
+            if (keys["arrowright"] || keys["d"]) tilt += 0.065;
+            scroll += vx;
+            const gy = terrainY(px + scroll);
+            if (py + 18 >= gy && vy >= 0) {
+              if (Math.abs(tilt) > 1.05) { dead = true; playSfx("hit"); }
+              py = gy - 18; vy = 0; tilt *= 0.7;
+              if (vx > 4.5 && frame % 12 === 0) addPoints(2);
+            } else { vy += 0.42; py += vy; }
+            if (frame % 15 === 0) addPoints(1);
+          }
+          ctx.beginPath(); ctx.moveTo(0, H);
+          for (let x = 0; x <= W; x += 12) ctx.lineTo(x, terrainY(x + scroll));
+          ctx.lineTo(W, H); ctx.closePath(); ctx.fillStyle = "#1e293b"; ctx.fill();
+          ctx.save(); ctx.shadowColor = "#fb923c"; ctx.shadowBlur = 10; ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+
+          ctx.save(); ctx.translate(px, py); ctx.rotate(tilt);
+          box3D(-18, -10, 36, 14, 10, "#fed7aa", "#ff6a1a", "#c2410c");
+          orb3D(-12, 10, 8, "#f8fafc", "#94a3b8", "#334155");
+          orb3D(12, 10, 8, "#f8fafc", "#94a3b8", "#334155");
+          ctx.restore();
+          if (dead) drawOverlay("FLIPPED OUT", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 9. DRIFT BOSS 3D
+      else if (game.id === "drift-boss") {
+        let px = W / 2, py = H - 90, dir = -1, spd = 5.2, turnTimer = 45, dead = false, frame = 0, drifting = false;
+        function reset() { px = W / 2; py = H - 90; dir = -1; spd = 5.2; turnTimer = 45; dead = false; frame = 0; localScore = 0; reportScore(0); }
+        const md = () => { drifting = true; }; const mu = () => { drifting = false; };
+        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); if (prev) prev(); };
+        function step() {
+          frame++; ctx.fillStyle = "#0b0f18"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, frame * spd, "rgba(56,189,248,0.14)");
+          const holding = drifting || Boolean(keys[" "]);
+          if (!dead) {
+            dir = holding ? 1 : -1;
+            px += dir * spd * 0.72; py -= spd * 0.65;
+            turnTimer--;
+            if (turnTimer <= 0) { turnTimer = 35 + Math.floor(Math.random() * 35); py = H - 90; px = W / 2 + (Math.random() - 0.5) * 120; addPoints(10); playSfx("score"); }
+            if (px < W*0.2 || px > W*0.8) { dead = true; playSfx("hit"); }
+            spd = Math.min(9.5, spd + 0.0015); if (frame % 8 === 0) addPoints(1);
+          }
+          ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 56; ctx.beginPath(); ctx.moveTo(W/2, H); ctx.lineTo(W/2 + dir*140, H - 240); ctx.stroke();
+          ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(W/2 + dir*140, H - 240); ctx.lineTo(W/2 + dir*140, 60); ctx.stroke();
+          box3D(px - 14, py - 10, 28, 18, 12, "#e0f2fe", "#38bdf8", "#0369a1");
+          if (dead) drawOverlay("DRIFTED OFF", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 10. DEVIL LEVEL 3D
+      else if (game.id === "devil-level") {
+        const gY = H - 70; let px = 80, py = gY - 28, vy = 0, onG = true, dead = false, trapX = 430;
+        function reset() { px = 80; py = gY - 28; vy = 0; onG = true; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          ctx.fillStyle = "#120c16"; ctx.fillRect(0, 0, W, H);
+          box3D(0, gY, W, H - gY, 16, "#4c1d95", "#2b1d2e", "#18101c");
+          if (!dead) {
+            if (keys["arrowleft"]||keys["a"]) px -= 5.2;
+            if (keys["arrowright"]||keys["d"]) px += 5.2;
+            if ((keys[" "]||keys["w"]||keys["arrowup"]) && onG) { vy = -12; onG = false; playSfx("blip"); }
+            vy += 0.62; py += vy;
+            if (py >= gY - 28) { py = gY - 28; vy = 0; onG = true; }
+            if (px > W - 50) { px = 80; addPoints(25); playSfx("score"); }
+            if (Math.abs(px - trapX) < 34 && py > gY - 58) { dead = true; playSfx("hit"); }
+          }
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath(); ctx.moveTo(trapX - 18, gY); ctx.lineTo(trapX, gY - 28); ctx.lineTo(trapX + 18, gY); ctx.closePath(); ctx.fill();
+          box3D(px - 14, py, 28, 28, 12, "#e9d5ff", "#a855f7", "#6b21a8");
+          if (dead) drawOverlay("TROLLED!", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 11. COUNT MASTERS 3D
+      else if (game.id === "count-masters") {
+        let px = W / 2, crowd = 1, gates = [], frame = 0, dead = false;
+        function reset() { px = W / 2; crowd = 1; gates = []; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        const mm = (e) => { const r = canvas.getBoundingClientRect(); px = (e.clientX - r.left) * (W / r.width); };
+        canvas.addEventListener("mousemove", mm); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
+        function step() {
+          frame++; ctx.fillStyle = "#0e1320"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, frame * 4.2, "rgba(56,189,248,0.15)");
+          if (!dead) {
+            if (keys["arrowleft"]||keys["a"]) px -= 6;
+            if (keys["arrowright"]||keys["d"]) px += 6;
+            px = Math.max(W*0.24, Math.min(W*0.76, px));
+            if (frame % 95 === 0) gates.push({ y: -24, add: Math.random() < 0.7 ? (Math.random() < 0.5 ? 4 : -2) : 6, done: false });
+          }
+          for (let i = gates.length - 1; i >= 0; i--) {
+            const g = gates[i]; if (!dead) g.y += 4.2;
+            box3D(W*0.22, g.y - 12, W*0.56, 24, 10, g.add >= 0 ? "#86efac" : "#fca5a5", g.add >= 0 ? "#16a34a" : "#dc2626", "#0f172a");
+            ctx.fillStyle = "#fff"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "center";
+            ctx.fillText((g.add >= 0 ? "+" : "") + g.add, W/2, g.y + 5);
+            if (!dead && !g.done && Math.abs(g.y - (H - 80)) < 16) {
+              g.done = true; crowd = Math.max(0, crowd + g.add); reportScore(crowd);
+              playSfx(g.add >= 0 ? "score" : "hit");
+              if (crowd <= 0) dead = true;
+            }
+            if (g.y > H + 30) gates.splice(i, 1);
+          }
+          for (let k = 0; k < Math.min(crowd, 24); k++) {
+            const ox = ((k % 6) - 2.5) * 14, oy = Math.floor(k / 6) * 12;
+            orb3D(px + ox, H - 80 + oy, 7, "#e0f2fe", "#38bdf8", "#0369a1");
+          }
+          ctx.fillStyle = "#fff"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center"; ctx.fillText("Crowd: " + crowd, px, H - 104);
+          if (dead) drawOverlay("CROWD WIPED OUT", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 12. HELIX DROP 3D
+      else if (game.id === "helix-drop") {
+        let rot = 0, by = 90, vy = 0, levels = 6, dead = false;
+        function reset() { rot = 0; by = 90; vy = 0; levels = 6; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          ctx.fillStyle = "#0e121b"; ctx.fillRect(0, 0, W, H);
+          if (!dead) {
+            if (keys["arrowleft"]||keys["a"]) rot -= 0.055;
+            if (keys["arrowright"]||keys["d"]) rot += 0.055;
+            vy += 0.42; by += vy;
+            if (by > H - 40) { by = 80; vy = 0; addPoints(15); playSfx("score"); }
+          }
+          cyl3D(W/2, 40, 18, 7, H - 70, "#334155", "#64748b", "#1e293b");
+          for (let l = 0; l < levels; l++) {
+            const py = 130 + l * 46;
+            const gapAngle = (rot + l * 0.9) % (Math.PI * 2);
+            const gx = W/2 + Math.cos(gapAngle) * 75;
+            box3D(W/2 - 110, py, 220, 10, 8, "#fed7aa", "#f97316", "#c2410c");
+            ctx.fillStyle = "#0e121b"; ctx.fillRect(gx - 24, py - 1, 48, 12);
+            if (!dead && Math.abs(by - py) < 10 && Math.abs((W/2) - gx) > 24) { vy = -7.5; by = py - 10; playSfx("blip"); }
+          }
+          orb3D(W/2, by, 13, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8");
+          if (dead) drawOverlay("DROPPED", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 13. STACK BLOCKS 3D
+      else if (game.id === "stack-blocks") {
+        let stack = [{ x: W/2 - 90, w: 180 }], curX = 120, curW = 180, dir = 1, dead = false;
+        function drop() {
+          if (dead) { reset(); return; }
+          const top = stack[stack.length - 1];
+          const left = Math.max(top.x, curX), right = Math.min(top.x + top.w, curX + curW), nw = right - left;
+          if (nw <= 6) { dead = true; playSfx("hit"); return; }
+          curW = nw; stack.push({ x: left, w: nw }); curX = 120; dir *= -1;
+          playSfx("score"); addPoints(10);
+        }
+        function reset() { stack = [{ x: W/2 - 90, w: 180 }]; curX = 120; curW = 180; dir = 1; dead = false; localScore = 0; reportScore(0); }
+        const kd = (e) => { if (!e.repeat && e.key === " ") drop(); };
+        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", drop); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", drop); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0e131e"; ctx.fillRect(0, 0, W, H);
+          stack.slice(-10).forEach((b, idx) => {
+            const hue = (idx * 28) % 360;
+            box3D(b.x, H - 55 - idx*26, b.w, 20, 14, `hsl(${hue},85%,75%)`, `hsl(${hue},75%,55%)`, `hsl(${hue},70%,35%)`);
+          });
+          if (!dead) box3D(curX, H - 55 - Math.min(stack.length, 10)*26, curW, 20, 14, "#ffffff", "#38bdf8", "#0284c7");
+          if (dead) drawOverlay("TOWER FELL", "Click or Press Space / R");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 14. AGAR BLOB.IO 3D
+      else if (game.id === "agar-blob-io") {
+        let px = W/2, py = H/2, tx = W/2, ty = H/2, r = 18, orbs = Array.from({length: 18}, () => ({ x: 40+Math.random()*(W-80), y: 40+Math.random()*(H-80) }));
+        function reset() { px = W/2; py = H/2; r = 18; localScore = 0; reportScore(0); }
+        const mm = (e) => { const rect = canvas.getBoundingClientRect(); tx = (e.clientX-rect.left)*(W/rect.width); ty = (e.clientY-rect.top)*(H/rect.height); };
+        canvas.addEventListener("mousemove", mm); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0b1018"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, 0, "rgba(148,163,184,0.12)");
+          px += (tx - px) * 0.08; py += (ty - py) * 0.08;
+          orbs.forEach((o) => {
+            orb3D(o.x, o.y, 8, "#dcfce7", "#4ade80", "#15803d");
+            if (Math.hypot(o.x - px, o.y - py) < r + 7) { o.x = 40+Math.random()*(W-80); o.y = 40+Math.random()*(H-80); r = Math.min(48, r + 0.7); addPoints(5); playSfx("score"); }
+          });
+          orb3D(px, py, r, "#e0f2fe", "#38bdf8", "#0369a1", "#38bdf8");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 15. SLITHER WORM.IO 3D
+      else if (game.id === "slither-worm-io") {
+        let segs = Array.from({length: 16}, (_, i) => ({ x: W/2 - i*8, y: H/2 })), tx = W/2 + 80, ty = H/2, food = { x: W*0.7, y: H*0.4 };
+        function reset() { segs = Array.from({length: 16}, (_, i) => ({ x: W/2 - i*8, y: H/2 })); localScore = 0; reportScore(0); }
+        const mm = (e) => { const rect = canvas.getBoundingClientRect(); tx = (e.clientX-rect.left)*(W/rect.width); ty = (e.clientY-rect.top)*(H/rect.height); };
+        canvas.addEventListener("mousemove", mm); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0a0e15"; ctx.fillRect(0, 0, W, H);
+          const spd = (keys[" "] ? 6.5 : 3.8);
+          const ang = Math.atan2(ty - segs[0].y, tx - segs[0].x);
+          segs[0].x += Math.cos(ang) * spd; segs[0].y += Math.sin(ang) * spd;
+          for (let i = 1; i < segs.length; i++) {
+            const d = Math.hypot(segs[i-1].x - segs[i].x, segs[i-1].y - segs[i].y);
+            if (d > 8) { const a = Math.atan2(segs[i-1].y - segs[i].y, segs[i-1].x - segs[i].x); segs[i].x = segs[i-1].x - Math.cos(a)*8; segs[i].y = segs[i-1].y - Math.sin(a)*8; }
+          }
+          if (Math.hypot(food.x - segs[0].x, food.y - segs[0].y) < 18) {
+            segs.push({ x: segs[segs.length-1].x, y: segs[segs.length-1].y });
+            food = { x: 40+Math.random()*(W-80), y: 40+Math.random()*(H-80) }; addPoints(10); playSfx("score");
+          }
+          orb3D(food.x, food.y, 9, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
+          for (let i = segs.length - 1; i >= 0; i--) {
+            const s = segs[i];
+            orb3D(s.x, s.y, i === 0 ? 12 : 9.5, "#f3e8ff", i === 0 ? "#fb7185" : "#a855f7", "#581c87");
+          }
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 16. DOODLE BOUNCE 3D
+      else if (game.id === "doodle-bounce") {
+        let px = W/2, py = H - 80, vy = -11, plats = Array.from({length: 7}, (_, i) => ({ x: 120 + (i*97)%(W-240), y: H - 60 - i*62, w: 84 }));
+        function reset() { px = W/2; py = H - 80; vy = -11; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          ctx.fillStyle = "#0e1715"; ctx.fillRect(0, 0, W, H);
+          if (keys["arrowleft"]||keys["a"]) px -= 5.5; if (keys["arrowright"]||keys["d"]) px += 5.5;
+          if (px < 0) px = W; if (px > W) px = 0;
+          vy += 0.36; py += vy;
+          if (vy > 0) plats.forEach((pl) => { if (px > pl.x && px < pl.x + pl.w && py + 12 > pl.y && py + 12 < pl.y + 14) { vy = -10.8; playSfx("blip"); } });
+          if (py < H * 0.42) { const diff = H * 0.42 - py; py = H * 0.42; addPoints(Math.ceil(diff * 0.2)); plats.forEach((pl) => { pl.y += diff; if (pl.y > H) { pl.y = 0; pl.x = 120 + Math.random()*(W-240); } }); }
+          if (py > H + 20) { py = H - 80; vy = -11; }
+          plats.forEach((pl) => { box3D(pl.x, pl.y, pl.w, 10, 8, "#bbf7d0", "#4ade80", "#15803d"); });
+          orb3D(px, py, 13, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 17. FRUIT SLASH 3D
+      else if (game.id === "fruit-slash") {
+        let down = false, items = [], frame = 0;
+        function reset() { items = []; frame = 0; localScore = 0; reportScore(0); }
+        const md = () => { down = true; }; const mu = () => { down = false; };
+        const mm = (e) => {
+          if (!down) return;
+          const rect = canvas.getBoundingClientRect(), mx = (e.clientX-rect.left)*(W/rect.width), my = (e.clientY-rect.top)*(H/rect.height);
           for (let i = items.length - 1; i >= 0; i--) {
-            const it = items[i];
-            ctx.fillStyle = "#22c55e";
-            ctx.beginPath();
-            ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
-            ctx.fill();
-            if (Math.hypot(it.x - px, it.y - py) < it.r + radius) {
-              playSfx("score");
-              addPoints(10);
-              radius = Math.min(34, radius + 0.4);
+            if (Math.hypot(items[i].x - mx, items[i].y - my) < items[i].r + 12) {
+              if (items[i].bomb) { playSfx("hit"); localScore = Math.max(0, localScore - 10); reportScore(localScore); }
+              else { playSfx("score"); addPoints(10); }
               items.splice(i, 1);
             }
           }
+        };
+        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); canvas.addEventListener("mousemove", mm); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); canvas.removeEventListener("mousemove", mm); if (prev) prev(); };
+        function step() {
+          frame++; ctx.fillStyle = "#140e12"; ctx.fillRect(0, 0, W, H);
+          if (frame % 45 === 0) items.push({ x: 120+Math.random()*(W-240), y: H+10, vx: (Math.random()-0.5)*3, vy: -9.5-Math.random()*2.5, r: 19, bomb: Math.random() < 0.22 });
+          for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i]; it.x += it.vx; it.y += it.vy; it.vy += 0.22;
+            if (it.bomb) orb3D(it.x, it.y, it.r, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
+            else orb3D(it.x, it.y, it.r, "#ffedd5", "#fb923c", "#9a3412", "#fb923c");
+            if (it.y > H + 40) items.splice(i, 1);
+          }
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
-          for (let i = hazards.length - 1; i >= 0; i--) {
-            const hz = hazards[i];
-            hz.x += hz.vx;
-            hz.y += hz.vy;
-            if (hz.x < hz.r || hz.x > W - hz.r) hz.vx *= -1;
-            if (hz.y < hz.r || hz.y > H - hz.r) hz.vy *= -1;
-            ctx.fillStyle = "#ef4444";
-            ctx.beginPath();
-            ctx.arc(hz.x, hz.y, hz.r, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (Math.hypot(hz.x - px, hz.y - py) < hz.r + radius - 2) {
-              playSfx("hit");
-              localScore = Math.max(0, localScore - 5);
-              reportScore(localScore);
-              radius = 20;
-              hz.x = W / 2;
-              hz.y = 30;
+      // 18. VAMPIRE HORDE 3D
+      else if (game.id === "vampire-horde") {
+        let px = W/2, py = H/2, enemies = [], bullets = [], frame = 0, dead = false;
+        function reset() { px = W/2; py = H/2; enemies = []; bullets = []; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          frame++; ctx.fillStyle = "#120d15"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, 0, "rgba(225,29,72,0.12)");
+          if (!dead) {
+            if (keys["arrowleft"]||keys["a"]) px -= 4.2; if (keys["arrowright"]||keys["d"]) px += 4.2;
+            if (keys["arrowup"]||keys["w"]) py -= 4.2; if (keys["arrowdown"]||keys["s"]) py += 4.2;
+            if (frame % 48 === 0) { const edge = Math.random() < 0.5; enemies.push({ x: edge ? Math.random()*W : (Math.random()<0.5?0:W), y: edge ? 0 : Math.random()*H }); }
+            if (frame % 18 === 0 && enemies.length) { const a = Math.atan2(enemies[0].y - py, enemies[0].x - px); bullets.push({ x: px, y: py, vx: Math.cos(a)*8, vy: Math.sin(a)*8 }); }
+          }
+          for (let i = bullets.length - 1; i >= 0; i--) {
+            const b = bullets[i]; b.x += b.vx; b.y += b.vy;
+            orb3D(b.x, b.y, 5, "#fef9c3", "#facc15", "#ca8a04", "#facc15");
+            for (let j = enemies.length - 1; j >= 0; j--) {
+              if (Math.hypot(b.x - enemies[j].x, b.y - enemies[j].y) < 16) { enemies.splice(j, 1); bullets.splice(i, 1); addPoints(5); playSfx("score"); break; }
             }
           }
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i]; if (!dead) { const a = Math.atan2(py - e.y, px - e.x); e.x += Math.cos(a)*1.7; e.y += Math.sin(a)*1.7; }
+            orb3D(e.x, e.y, 13, "#ffe4e6", "#e11d48", "#881337");
+            if (!dead && Math.hypot(e.x - px, e.y - py) < 22) { dead = true; playSfx("hit"); }
+          }
+          orb3D(px, py, 14, "#e0f2fe", "#38bdf8", "#0284c7", "#38bdf8");
+          if (dead) drawOverlay("OVERRUN", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
-          ctx.fillStyle = "#ff6a1a";
-          ctx.beginPath();
-          ctx.arc(px, py, radius, 0, Math.PI * 2);
-          ctx.fill();
+      // 19. ANGRY SLINGSHOT 3D
+      else if (game.id === "angry-slingshot") {
+        const ax = 150, ay = H - 110;
+        let bx = ax, by = ay, vx = 0, vy = 0, flying = false, drag = false, target = { x: W - 150, y: H - 85, alive: true };
+        function reset() { bx = ax; by = ay; vx = 0; vy = 0; flying = false; drag = false; target = { x: W - 150, y: H - 85, alive: true }; localScore = 0; reportScore(0); }
+        const md = (e) => { if (!flying) drag = true; };
+        const mm = (e) => { if (!drag) return; const r = canvas.getBoundingClientRect(); bx = Math.max(60, Math.min(220, (e.clientX-r.left)*(W/r.width))); by = Math.max(120, Math.min(H-50, (e.clientY-r.top)*(H/r.height))); };
+        const mu = () => { if (!drag) return; drag = false; flying = true; vx = (ax - bx) * 0.16; vy = (ay - by) * 0.16; playSfx("blip"); };
+        canvas.addEventListener("mousedown", md); window.addEventListener("mousemove", mm); window.addEventListener("mouseup", mu); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mousemove", mm); window.removeEventListener("mouseup", mu); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0e1522"; ctx.fillRect(0, 0, W, H);
+          box3D(0, H - 60, W, 60, 14, "#475569", "#1e293b", "#0f172a");
+          box3D(ax - 6, ay, 12, 50, 8, "#fed7aa", "#9a3412", "#7c2d12");
+          if (drag) { ctx.strokeStyle = "#94a3b8"; ctx.setLineDash([5,5]); ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + (ax-bx)*2.2, by + (ay-by)*2.2); ctx.stroke(); ctx.setLineDash([]); }
+          if (flying) { bx += vx; by += vy; vy += 0.35; if (by > H - 72 || bx > W + 30) { flying = false; bx = ax; by = ay; } }
+          if (target.alive) {
+            box3D(target.x - 22, target.y - 24, 44, 24, 14, "#bbf7d0", "#4ade80", "#15803d");
+            if (Math.hypot(bx - target.x, by - (target.y - 12)) < 32) { target.alive = false; addPoints(50); playSfx("score"); }
+          }
+          orb3D(bx, by, 15, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
 
+      // 20. BLOCK BLAST! 3D
+      else if (game.id === "block-blast") {
+        const N = 6, cs = 48, ox = (W - N*cs)/2, oy = (H - N*cs)/2;
+        let grid = Array.from({length: N}, () => Array(N).fill(0));
+        function reset() { grid = Array.from({length: N}, () => Array(N).fill(0)); localScore = 0; reportScore(0); }
+        const md = (e) => {
+          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width), my = (e.clientY-r.top)*(H/r.height);
+          const c = Math.floor((mx - ox)/cs), row = Math.floor((my - oy)/cs);
+          if (row >= 0 && row < N && c >= 0 && c < N && !grid[row][c]) {
+            grid[row][c] = 1; addPoints(2); playSfx("blip");
+            if (grid[row].every(Boolean)) { grid[row].fill(0); addPoints(20); playSfx("score"); }
+            if (grid.every((rr) => rr[c])) { grid.forEach((rr) => rr[c] = 0); addPoints(20); playSfx("score"); }
+          }
+        };
+        canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0e121a"; ctx.fillRect(0, 0, W, H);
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const x = ox + c*cs + 2, y = oy + r*cs + 2;
+            if (grid[r][c]) box3D(x, y, cs - 6, cs - 6, 8, "#bae6fd", "#38bdf8", "#0369a1");
+            else { ctx.fillStyle = "#1a202c"; ctx.fillRect(x, y, cs - 4, cs - 4); }
+          }
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 21. SUIKA FRUIT MERGE 3D
+      else if (game.id === "suika-fruit-merge") {
+        const pal = [["#ffe4e6","#f43f5e","#881337"],["#ffedd5","#fb923c","#9a3412"],["#fef9c3","#facc15","#854d0e"],["#dcfce7","#4ade80","#166534"],["#e0f2fe","#38bdf8","#075985"],["#f3e8ff","#c084fc","#581c87"]];
+        let aimX = W/2, fruits = [], cd = 0;
+        function reset() { fruits = []; cd = 0; localScore = 0; reportScore(0); }
+        const mm = (e) => { const r = canvas.getBoundingClientRect(); aimX = Math.max(W*0.3+16, Math.min(W*0.7-16, (e.clientX-r.left)*(W/r.width))); };
+        const md = () => { if (cd <= 0) { fruits.push({ x: aimX, y: 90, vy: 0, lv: Math.floor(Math.random()*3) }); cd = 22; playSfx("blip"); } };
+        canvas.addEventListener("mousemove", mm); canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousemove", mm); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        function step() {
+          if (cd > 0) cd--;
+          ctx.fillStyle = "#0e131d"; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "#475569"; ctx.lineWidth = 2; ctx.strokeRect(W*0.3, 70, W*0.4, H - 100);
+          fruits.forEach((f, idx) => {
+            f.vy += 0.35; f.y += f.vy;
+            const rad = 12 + f.lv * 6;
+            if (f.y > H - 30 - rad) { f.y = H - 30 - rad; f.vy = 0; }
+            for (let j = idx + 1; j < fruits.length; j++) {
+              const o = fruits[j];
+              if (f.lv === o.lv && Math.hypot(f.x - o.x, f.y - o.y) < rad + 12 + o.lv*6) {
+                f.lv = Math.min(5, f.lv + 1); fruits.splice(j, 1); addPoints(15 * f.lv); playSfx("score"); break;
+              }
+            }
+            const c = pal[f.lv];
+            orb3D(f.x, f.y, rad, c[0], c[1], c[2]);
+          });
+          orb3D(aimX, 58, 10, "#f8fafc", "#94a3b8", "#334155");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 22. DINO RUN 3D
+      else if (game.id === "dino-run-3d") {
+        const gY = H - 75; let py = gY - 34, vy = 0, duck = false, obs = [], frame = 0, dead = false;
+        function reset() { py = gY - 34; vy = 0; obs = []; frame = 0; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          frame++; ctx.fillStyle = "#0d121c"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(gY, H, frame * 6.8, "rgba(74,222,128,0.18)");
+          ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(W, gY); ctx.stroke();
+          if (!dead) {
+            duck = Boolean(keys["arrowdown"] || keys["s"]);
+            if ((keys[" "]||keys["arrowup"]||keys["w"]) && py >= gY - 34) { vy = -12.5; playSfx("blip"); }
+            vy += 0.65; py += vy; if (py > gY - 34) { py = gY - 34; vy = 0; }
+            if (frame % 10 === 0) addPoints(1);
+            if (frame % 75 === 0) obs.push({ x: W + 20, h: 32, air: Math.random() < 0.25 });
+          }
+          for (let i = obs.length - 1; i >= 0; i--) {
+            const o = obs[i]; if (!dead) o.x -= 6.8;
+            const oy = o.air ? gY - 56 : gY - o.h;
+            box3D(o.x, oy, 26, o.h, 12, "#fecdd3", "#fb7185", "#9f1239");
+            const dh = duck ? 18 : 34, dy = gY - dh;
+            if (!dead && 130 + 24 > o.x && 130 < o.x + 26 && dy + dh > oy && dy < oy + o.h) { dead = true; playSfx("hit"); }
+            if (o.x < -40) obs.splice(i, 1);
+          }
+          const dh = duck ? 18 : 34;
+          box3D(130, gY - dh, 26, dh, 12, "#bbf7d0", "#4ade80", "#15803d");
+          if (dead) drawOverlay("GAME OVER", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 23. BALL SORT PUZZLE 3D
+      else if (game.id === "ball-sort-puzzle") {
+        const pal = [["#fecaca","#ef4444","#7f1d1d"],["#e0f2fe","#38bdf8","#0369a1"],["#dcfce7","#4ade80","#15803d"]];
+        let tubes = [[0,1,2,0],[1,2,0,1],[2,0,1,2],[]], sel = null;
+        function reset() { tubes = [[0,1,2,0],[1,2,0,1],[2,0,1,2],[]]; sel = null; localScore = 0; reportScore(0); }
+        const md = (e) => {
+          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width);
+          const idx = Math.floor((mx - 190) / 100);
+          if (idx < 0 || idx >= tubes.length) return;
+          if (sel === null) { if (tubes[idx].length) sel = idx; }
+          else {
+            if (sel !== idx && tubes[idx].length < 4) {
+              const ball = tubes[sel].pop(); tubes[idx].push(ball); addPoints(5); playSfx("blip");
+              if (tubes[idx].length === 4 && tubes[idx].every((v) => v === ball)) { addPoints(25); playSfx("score"); }
+            }
+            sel = null;
+          }
+        };
+        canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0e131c"; ctx.fillRect(0, 0, W, H);
+          tubes.forEach((t, i) => {
+            const tx = 210 + i * 100, ty = 150;
+            ctx.strokeStyle = sel === i ? "#facc15" : "#64748b"; ctx.lineWidth = 3; ctx.strokeRect(tx, ty, 52, 176);
+            t.forEach((b, bi) => {
+              const c = pal[b];
+              orb3D(tx + 26, ty + 156 - bi*40, 15, c[0], c[1], c[2]);
+            });
+          });
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 24. 2048 MERGE 3D
+      else if (game.id === "2048-merge") {
+        let g = Array.from({length: 4}, () => Array(4).fill(0)), latch = false;
+        const spawn = () => { const emp = []; for (let r=0;r<4;r++) for (let c=0;c<4;c++) if (!g[r][c]) emp.push([r,c]); if (emp.length) { const [r,c] = emp[Math.floor(Math.random()*emp.length)]; g[r][c] = Math.random() < 0.9 ? 2 : 4; } };
+        function reset() { g = Array.from({length: 4}, () => Array(4).fill(0)); localScore = 0; reportScore(0); spawn(); spawn(); }
+        function slideLine(arr) {
+          const nz = arr.filter(Boolean), out = [];
+          for (let i = 0; i < nz.length; i++) {
+            if (nz[i] === nz[i+1]) { out.push(nz[i]*2); addPoints(nz[i]*2); playSfx("score"); i++; }
+            else out.push(nz[i]);
+          }
+          while (out.length < 4) out.push(0);
+          return out;
+        }
+        registerRestart(reset); reset();
+        function step() {
+          ctx.fillStyle = "#0f1219"; ctx.fillRect(0, 0, W, H);
+          const lf=keys["arrowleft"]||keys["a"], rt=keys["arrowright"]||keys["d"], up=keys["arrowup"]||keys["w"], dn=keys["arrowdown"]||keys["s"];
+          if ((lf||rt||up||dn) && !latch) {
+            latch = true; let moved = false;
+            for (let i=0;i<4;i++) {
+              const orig = lf ? g[i].slice() : rt ? g[i].slice().reverse() : up ? [g[0][i],g[1][i],g[2][i],g[3][i]] : [g[3][i],g[2][i],g[1][i],g[0][i]];
+              const sl = slideLine(orig);
+              if (JSON.stringify(orig) !== JSON.stringify(sl)) moved = true;
+              if (lf) g[i] = sl; else if (rt) g[i] = sl.reverse(); else if (up) [g[0][i],g[1][i],g[2][i],g[3][i]] = sl; else [g[3][i],g[2][i],g[1][i],g[0][i]] = sl;
+            }
+            if (moved) spawn();
+          }
+          if (!lf && !rt && !up && !dn) latch = false;
+          const ox = (W - 280)/2, oy = (H - 280)/2;
+          for (let r=0;r<4;r++) for (let c=0;c<4;c++) {
+            const v = g[r][c], x = ox + c*70 + 4, y = oy + r*70 + 4;
+            if (v) {
+              box3D(x, y, 60, 60, 8, "#fed7aa", "#ff6a1a", "#9a3412");
+              ctx.fillStyle = "#fff"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center"; ctx.fillText(v, x + 30, y + 37);
+            } else {
+              ctx.fillStyle = "#1a202c"; ctx.fillRect(x, y, 62, 62);
+            }
+          }
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 25. RETRO BOWL KICK 3D
+      else if (game.id === "retro-bowl-kick") {
+        let bx = W/2, by = H - 80, vx = 0, vy = 0, kicked = false, drag = false, sx = W/2, sy = H - 80;
+        function reset() { bx = W/2; by = H - 80; vx = 0; vy = 0; kicked = false; drag = false; localScore = 0; reportScore(0); }
+        const md = (e) => { if (!kicked) { drag = true; const r = canvas.getBoundingClientRect(); sx = (e.clientX-r.left)*(W/r.width); sy = (e.clientY-r.top)*(H/r.height); } };
+        const mu = (e) => { if (!drag) return; drag = false; kicked = true; const r = canvas.getBoundingClientRect(); const ex = (e.clientX-r.left)*(W/r.width), ey = (e.clientY-r.top)*(H/r.height); vx = (ex - sx)*0.08; vy = Math.min(-6, (ey - sy)*0.1); playSfx("blip"); };
+        canvas.addEventListener("mousedown", md); window.addEventListener("mouseup", mu); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("mouseup", mu); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#0e3b20"; ctx.fillRect(0, 0, W, H);
+          draw3DFloorGrid(0, H, 0, "rgba(255,255,255,0.12)");
+          ctx.strokeStyle = "#facc15"; ctx.lineWidth = 4; ctx.strokeRect(W/2 - 65, 80, 130, 50);
+          box3D(W/2 - 6, 130, 12, 60, 8, "#fef08a", "#eab308", "#854d0e");
+          if (kicked) { bx += vx; by += vy; vy += 0.25; if (by < 130 && Math.abs(bx - W/2) < 65) { addPoints(15); playSfx("score"); kicked = false; bx = W/2; by = H - 80; } else if (by > H + 20) { kicked = false; bx = W/2; by = H - 80; } }
+          orb3D(bx, by, 13, "#fde68a", "#92400e", "#451a03");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 26. COOKIE CLICKER 3D
+      else if (game.id === "cookie-clicker") {
+        let power = 1, auto = 0, frame = 0;
+        function reset() { power = 1; auto = 0; frame = 0; localScore = 0; reportScore(0); }
+        const md = (e) => {
+          const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width), my = (e.clientY-r.top)*(H/r.height);
+          if (Math.hypot(mx - W/2, my - H/2) < 64) { addPoints(power); playSfx("blip"); }
+        };
+        const kd = (e) => {
+          if (e.key === "1" && localScore >= 25) { addPoints(-25); power++; playSfx("score"); }
+          if (e.key === "2" && localScore >= 50) { addPoints(-50); auto++; playSfx("score"); }
+        };
+        canvas.addEventListener("mousedown", md); window.addEventListener("keydown", kd); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); window.removeEventListener("keydown", kd); if (prev) prev(); };
+        function step() {
+          frame++; ctx.fillStyle = "#15100e"; ctx.fillRect(0, 0, W, H);
+          if (auto > 0 && frame % 60 === 0) addPoints(auto);
+          cyl3D(W/2, H/2 - 8, 62, 54, 16, "#78350f", "#d97706", "#451a03");
+          orb3D(W/2 - 18, H/2 - 14, 7, "#fef3c7", "#451a03", "#1c0a00");
+          orb3D(W/2 + 20, H/2 - 2, 6, "#fef3c7", "#451a03", "#1c0a00");
+          ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(`[1] +1 Click (25 pts)  •  [2] +1/s Auto (50 pts)  •  Power: ${power} | Auto: ${auto}/s`, W/2, H - 32);
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 27. PAPA'S BURGER RUSH 3D
+      else if (game.id === "papas-burger-rush") {
+        const order = [1, 2, 3, 4]; let built = [];
+        function addIng(k) {
+          built.push(k); playSfx("blip");
+          if (built[built.length - 1] !== order[built.length - 1]) { built = []; playSfx("hit"); }
+          else if (built.length === order.length) { built = []; addPoints(25); playSfx("score"); }
+        }
+        function reset() { built = []; localScore = 0; reportScore(0); }
+        const kd = (e) => { if (["1","2","3","4"].includes(e.key)) addIng(Number(e.key)); };
+        const md = (e) => { const r = canvas.getBoundingClientRect(), mx = (e.clientX-r.left)*(W/r.width); const k = Math.max(1, Math.min(4, Math.floor((mx - 180)/100) + 1)); addIng(k); };
+        window.addEventListener("keydown", kd); canvas.addEventListener("mousedown", md); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { window.removeEventListener("keydown", kd); canvas.removeEventListener("mousedown", md); if (prev) prev(); };
+        function step() {
+          ctx.fillStyle = "#14100d"; ctx.fillRect(0, 0, W, H);
+          ["1:Bun","2:Patty","3:Cheese","4:Top"].forEach((lbl, i) => {
+            box3D(180 + i*100, H - 70, 90, 32, 8, "#44403c", "#29231f", "#1c1917");
+            ctx.fillStyle = "#fff"; ctx.font = "13px sans-serif"; ctx.textAlign = "center"; ctx.fillText(lbl, 225 + i*100, H - 48);
+          });
+          built.forEach((ing, idx) => {
+            const c = ["#f59e0b","#78350f","#facc15","#ea580c"][ing - 1];
+            cyl3D(W/2, H - 145 - idx*18, 72, 16, 10, c, c, "#1c1917");
+          });
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 28. MINESWEEPER PRO 3D
+      else if (game.id === "minesweeper-pro") {
+        const N = 8, cs = 42, ox = (W - N*cs)/2, oy = (H - N*cs)/2;
+        let mines = new Set(), rev = new Set(), flag = new Set(), dead = false;
+        function reset() {
+          mines = new Set(); rev = new Set(); flag = new Set(); dead = false; localScore = 0; reportScore(0);
+          while (mines.size < 10) mines.add(Math.floor(Math.random() * N * N));
+        }
+        const md = (e) => {
+          if (dead) return;
+          const r = canvas.getBoundingClientRect(), c = Math.floor(((e.clientX-r.left)*(W/r.width) - ox)/cs), row = Math.floor(((e.clientY-r.top)*(H/r.height) - oy)/cs);
+          if (row < 0 || row >= N || c < 0 || c >= N) return;
+          const idx = row * N + c;
+          if (e.button === 2 || keys["f"]) { if (flag.has(idx)) flag.delete(idx); else flag.add(idx); return; }
+          if (mines.has(idx)) { dead = true; playSfx("hit"); return; }
+          if (!rev.has(idx)) { rev.add(idx); addPoints(5); playSfx("blip"); }
+        };
+        const cm = (e) => e.preventDefault();
+        canvas.addEventListener("mousedown", md); canvas.addEventListener("contextmenu", cm); registerRestart(reset);
+        const prev = extraCleanup; extraCleanup = () => { canvas.removeEventListener("mousedown", md); canvas.removeEventListener("contextmenu", cm); if (prev) prev(); };
+        reset();
+        function step() {
+          ctx.fillStyle = "#0e1219"; ctx.fillRect(0, 0, W, H);
+          for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+            const idx = r * N + c, x = ox + c*cs, y = oy + r*cs;
+            if (rev.has(idx)) { ctx.fillStyle = "#1e293b"; ctx.fillRect(x + 2, y + 2, cs - 4, cs - 4); }
+            else box3D(x + 2, y + 2, cs - 6, cs - 6, 7, "#94a3b8", "#475569", "#1e293b");
+            if (flag.has(idx)) orb3D(x + cs/2, y + cs/2, 9, "#fef9c3", "#facc15", "#ca8a04");
+            else if (dead && mines.has(idx)) orb3D(x + cs/2, y + cs/2, 11, "#fecaca", "#ef4444", "#7f1d1d", "#ef4444");
+          }
+          if (dead) drawOverlay("BOOM!", "Press R or Click Restart");
+          gameLoopId = requestAnimationFrame(step);
+        }
+        step();
+      }
+
+      // 29. TETRIS BLITZ 3D
+      else if (game.id === "tetris-blitz") {
+        const cols = 10, rows = 16, cs = 24, ox = (W - cols*cs)/2, oy = (H - rows*cs)/2;
+        let board = Array.from({length: rows}, () => Array(cols).fill(0)), px = 4, py = 0, frame = 0, latch = false, dead = false;
+        function reset() { board = Array.from({length: rows}, () => Array(cols).fill(0)); px = 4; py = 0; frame = 0; latch = false; dead = false; localScore = 0; reportScore(0); }
+        registerRestart(reset);
+        function step() {
+          frame++; ctx.fillStyle = "#0c1018"; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "#334155"; ctx.strokeRect(ox, oy, cols*cs, rows*cs);
+          if (!dead) {
+            const lf = keys["arrowleft"]||keys["a"], rt = keys["arrowright"]||keys["d"];
+            if ((lf||rt) && !latch) { latch = true; const nx = px + (rt ? 1 : -1); if (nx >= 0 && nx < cols && !board[py][nx]) px = nx; }
+            if (!lf && !rt) latch = false;
+            if (frame % (keys["arrowdown"]||keys["s"] ? 6 : 24) === 0) {
+              if (py + 1 < rows && !board[py + 1][px]) py++;
+              else {
+                board[py][px] = 1; playSfx("blip");
+                for (let r = rows - 1; r >= 0; r--) {
+                  if (board[r].every(Boolean)) { board.splice(r, 1); board.unshift(Array(cols).fill(0)); addPoints(50); playSfx("score"); r++; }
+                }
+                px = 4; py = 0; if (board[py][px]) { dead = true; playSfx("hit"); }
+              }
+            }
+          }
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (board[r][c]) box3D(ox + c*cs + 1, oy + r*cs + 1, cs - 4, cs - 4, 5, "#bae6fd", "#38bdf8", "#0284c7");
+          if (!dead) box3D(ox + px*cs + 1, oy + py*cs + 1, cs - 4, cs - 4, 6, "#fed7aa", "#ff6a1a", "#c2410c");
+          if (dead) drawOverlay("STACKED OUT", "Press R or Click Restart");
           gameLoopId = requestAnimationFrame(step);
         }
         step();
       }
     }
 
-    document.getElementById("homeLogoBtn").addEventListener("click", function() {
-      activeFeed = "all";
-      activeCat = null;
-      searchQuery = "";
-      document.getElementById("searchInput").value = "";
-      syncFilterButtons();
-      renderGrid();
+    document.getElementById("homeLogoBtn").addEventListener("click", () => {
+      activeFeed = "all"; activeCat = null; searchQuery = ""; document.getElementById("searchInput").value = ""; syncFilterButtons(); renderGrid();
     });
 
-    document.querySelectorAll("#feedFilters .pill-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        activeFeed = btn.dataset.feed;
-        activeCat = null;
-        syncFilterButtons();
-        renderGrid();
-      });
+    document.querySelectorAll("#feedFilters .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { activeFeed = btn.dataset.feed; activeCat = null; syncFilterButtons(); renderGrid(); });
     });
 
-    document.querySelectorAll("#categoryFilters .pill-btn").forEach(function(btn) {
-      btn.addEventListener("click", function() {
-        const clicked = btn.dataset.cat;
-        activeCat = activeCat === clicked ? null : clicked;
-        syncFilterButtons();
-        renderGrid();
-      });
+    document.querySelectorAll("#categoryFilters .pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => { const c = btn.dataset.cat; activeCat = activeCat === c ? null : c; syncFilterButtons(); renderGrid(); });
     });
 
     function syncFilterButtons() {
-      document.querySelectorAll("#feedFilters .pill-btn").forEach(function(b) {
-        b.classList.toggle("active", !activeCat && b.dataset.feed === activeFeed);
-      });
-      document.querySelectorAll("#categoryFilters .pill-btn").forEach(function(b) {
-        b.classList.toggle("active", activeCat === b.dataset.cat);
-      });
+      document.querySelectorAll("#feedFilters .pill-btn").forEach((b) => b.classList.toggle("active", !activeCat && b.dataset.feed === activeFeed));
+      document.querySelectorAll("#categoryFilters .pill-btn").forEach((b) => b.classList.toggle("active", activeCat === b.dataset.cat));
     }
 
-    document.getElementById("searchInput").addEventListener("input", function(e) {
-      searchQuery = e.target.value;
-      renderGrid();
-    });
+    document.getElementById("searchInput").addEventListener("input", (e) => { searchQuery = e.target.value; renderGrid(); });
 
     const iconsBtn = document.getElementById("toggleIconsBtn");
     function syncPrefsButtons() {
       iconsBtn.classList.toggle("muted", !prefs.showIcons);
       iconsBtn.textContent = prefs.showIcons ? "Icons" : "Icons Off";
-
       const sfxBtn = document.getElementById("toggleSfxBtn");
       sfxBtn.classList.toggle("muted", !prefs.sfx);
       sfxBtn.textContent = prefs.sfx ? "SFX On" : "SFX Off";
     }
 
-    iconsBtn.addEventListener("click", function() {
-      prefs.showIcons = !prefs.showIcons;
-      saveJson(STORAGE_PREFS_KEY, prefs);
-      syncPrefsButtons();
-      renderGrid();
+    iconsBtn.addEventListener("click", () => {
+      prefs.showIcons = !prefs.showIcons; saveJson(STORAGE_PREFS_KEY, prefs); syncPrefsButtons(); renderGrid();
       if (activeGame) {
         const mi = document.getElementById("modalIcon");
-        mi.onerror = function() { mi.onerror = null; mi.src = BLANK_FALLBACK; };
+        mi.onerror = () => { mi.onerror = null; mi.src = BLANK_FALLBACK; };
         mi.src = prefs.showIcons ? activeGame.img : BLANK_FALLBACK;
         renderSideRail(activeGame.id);
       }
     });
 
-    document.getElementById("toggleSfxBtn").addEventListener("click", function() {
-      prefs.sfx = !prefs.sfx;
-      saveJson(STORAGE_PREFS_KEY, prefs);
-      syncPrefsButtons();
+    document.getElementById("toggleSfxBtn").addEventListener("click", () => {
+      prefs.sfx = !prefs.sfx; saveJson(STORAGE_PREFS_KEY, prefs); syncPrefsButtons();
     });
 
-    document.getElementById("resetScoresBtn").addEventListener("click", function() {
-      highScores = {};
-      saveJson(STORAGE_SCORES_KEY, highScores);
-      updateScoreSummary();
+    document.getElementById("resetScoresBtn").addEventListener("click", () => {
+      highScores = {}; saveJson(STORAGE_SCORES_KEY, highScores); updateScoreSummary();
       if (activeGame) document.getElementById("hudBest").textContent = "0";
       renderGrid();
     });
 
-    document.getElementById("restartGameBtn").addEventListener("click", function() {
-      if (activeGame) launchGameEngine(activeGame);
-    });
-
-    document.getElementById("theaterBtn").addEventListener("click", function() {
-      document.getElementById("playerShell").classList.toggle("theater");
-    });
-
-    document.getElementById("fullscreenBtn").addEventListener("click", function() {
+    document.getElementById("restartGameBtn").addEventListener("click", () => { if (activeGame) launchGameEngine(activeGame); });
+    document.getElementById("theaterBtn").addEventListener("click", () => { document.getElementById("playerShell").classList.toggle("theater"); });
+    document.getElementById("fullscreenBtn").addEventListener("click", () => {
       const shell = document.getElementById("playerShell");
-      if (!document.fullscreenElement && shell.requestFullscreen) {
-        shell.requestFullscreen().catch(function() {});
-      } else if (document.fullscreenElement && document.exitFullscreen) {
-        document.exitFullscreen().catch(function() {});
-      }
+      if (!document.fullscreenElement && shell.requestFullscreen) shell.requestFullscreen().catch(() => {});
+      else if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
     });
 
     document.getElementById("closeModalBtn").addEventListener("click", closeModal);
-    document.getElementById("playModal").addEventListener("click", function(e) {
-      if (e.target.id === "playModal") closeModal();
-    });
-
-    window.addEventListener("keydown", function(e) {
-      if (e.key === "Escape" && document.getElementById("playModal").classList.contains("open")) {
-        closeModal();
-      }
-    });
+    document.getElementById("playModal").addEventListener("click", (e) => { if (e.target.id === "playModal") closeModal(); });
+    window.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("playModal").classList.contains("open")) closeModal(); });
 
     syncPrefsButtons();
     updateScoreSummary();
